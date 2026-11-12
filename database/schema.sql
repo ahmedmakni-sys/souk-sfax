@@ -3,6 +3,8 @@
 --  Projet TLI2 — ENIS GI2 — 2026/2027
 -- =====================================================================
 
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS souk_sfax;
 CREATE DATABASE souk_sfax CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE souk_sfax;

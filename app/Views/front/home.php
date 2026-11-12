@@ -1,11 +1,11 @@
 <?php /** Variables : $categories. Page d'accueil complète en phase 4. */ ?>
 <section class="hero">
-    <div class="container hero__inner">
+    <div class="container"><div class="hero__inner">
         <p class="hero__kicker">Artisanat tunisien · de l'atelier à votre porte</p>
         <h1 class="hero__title">Le souk de Sfax,<br><em>chez vous.</em></h1>
         <p class="hero__lead">Poteries de Nabeul, mergoums de Gafsa, huile d'olive de Sfax, cuivre ciselé de la médina :
             des pièces faites main, choisies auprès des artisans.</p>
-    </div>
+    </div></div>
 </section>
 
 <section class="container section">
