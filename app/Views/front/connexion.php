@@ -23,6 +23,6 @@
             </div>
             <button class="btn btn-souk w-100" type="submit">Se connecter</button>
         </form>
-        <p class="auth-card__alt">Pas encore de compte ? <a href="<?= e(url('/inscription')) ?>">Créer un compte</a></p>
+        <p class="auth-card__alt">Pas encore de compte ? <a href="<?= e(url('/inscription' . ($redirect ? '?redirect=' . rawurlencode($redirect) : ''))) ?>">Créer un compte</a></p>
     </div>
 </section>

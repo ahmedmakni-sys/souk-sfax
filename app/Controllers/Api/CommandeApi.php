@@ -28,8 +28,9 @@ final class CommandeApi extends Controller
             'telephone' => ['required', 'regex:/^\+?[0-9 ]{8,20}$/'],
         ]);
 
+        // On transmet le panier tel quel : passer() refuse (409) tout produit épuisé, masqué ou supprimé,
+        // et le panier est conservé pour que le client voie le problème.
         $panier = new Panier();
-        $panier->contenu(); // retire du panier ce qui n'est plus vendable
         $id = (new CommandeService(new Mailer()))->passer($client['id'], $panier->items(), [
             'adresse'   => trim((string) $data['adresse']),
             'ville'     => trim((string) $data['ville']),

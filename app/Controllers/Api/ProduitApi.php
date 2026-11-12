@@ -125,18 +125,19 @@ final class ProduitApi extends Controller
             'reference'      => ['required', 'max:30', 'regex:/^[A-Za-z0-9_-]+$/'],
             'designation'    => 'required|max:150',
             'description'    => 'max:5000',
-            'prix'           => 'required|numeric|min:0.001|max:9999999',
+            'prix'           => 'required|numeric|min:0.001|max:99999',
             'quantite_stock' => 'required|integer|min:0|max:1000000',
             'categorie_id'   => 'required|integer',
         ];
         if ($data['en_promotion']) {
-            $regles['prix_promo'] = 'required|numeric|min:0.001';
+            $regles['prix_promo'] = 'required|numeric|min:0.001|max:99999';
         }
         $v = Validator::make($data, $regles);
         $erreurs = $v->errors();
 
         if ($data['en_promotion'] && !isset($erreurs['prix_promo']) && !isset($erreurs['prix']) && is_numeric($data['prix_promo'] ?? null)
-            && is_numeric($data['prix'] ?? null) && (float) $data['prix_promo'] >= (float) $data['prix']) {
+            && is_numeric($data['prix'] ?? null) && round((float) $data['prix_promo'], 3) >= round((float) $data['prix'], 3)) {
+            // comparaison après arrondi aux millimes, comme MySQL stocke DECIMAL(10,3)
             $erreurs['prix_promo'] = 'Le prix promo doit être inférieur au prix normal.';
         }
         if (!isset($erreurs['categorie_id']) && Categorie::find((int) $data['categorie_id']) === null) {

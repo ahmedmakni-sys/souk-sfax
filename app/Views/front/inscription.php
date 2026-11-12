@@ -21,6 +21,7 @@ $champ = function (string $name, string $label, string $type = 'text', string $a
 
         <form method="post" action="<?= e(url('/inscription')) ?>" novalidate>
             <?= csrf_field() ?>
+            <input type="hidden" name="redirect" value="<?= e($redirect ?? '') ?>">
             <div class="row g-3">
                 <div class="col-sm-6"><?php $champ('prenom', 'Prénom', 'text', 'given-name'); ?></div>
                 <div class="col-sm-6"><?php $champ('nom', 'Nom', 'text', 'family-name'); ?></div>

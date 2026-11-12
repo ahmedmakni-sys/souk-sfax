@@ -78,7 +78,13 @@
         if (file) { apercu.src = URL.createObjectURL(file); apercu.hidden = false; }
     });
 
-    function ouvrir(p = null) {
+    // Avant de modifier, on relit le produit : le stock a pu changer (commandes) depuis l'affichage de la liste
+    async function ouvrir(p = null) {
+        if (p) {
+            const frais = await api(`/api/produits/${p.id}`);
+            if (!frais.ok) return erreurApi(frais);
+            p = frais.data.data;
+        }
         form.reset();
         effacerErreurs(form);
         titre.textContent = p ? `Modifier « ${p.designation} »` : 'Nouveau produit';

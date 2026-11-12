@@ -17,75 +17,7 @@ $base = rtrim($argv[1] ?? 'http://127.0.0.1:8000', '/');
 $pass = 0;
 $fail = 0;
 
-final class Client
-{
-    private string $jar;
-    public ?string $csrf = null;
-
-    public function __construct(private string $base)
-    {
-        $this->jar = tempnam(sys_get_temp_dir(), 'jar');
-    }
-
-    /** @return array{status:int, json:mixed, body:string, headers:string} */
-    public function req(string $method, string $path, mixed $body = null, bool $multipart = false, bool $csrf = true): array
-    {
-        $ch = curl_init($this->base . $path);
-        $headers = ['Accept: application/json'];
-        if ($csrf && $method !== 'GET' && $this->csrf) {
-            $headers[] = 'X-CSRF-Token: ' . $this->csrf;
-        }
-        if ($body !== null) {
-            if ($multipart) {
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-            } else {
-                $headers[] = 'Content-Type: application/json';
-                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
-            }
-        }
-        curl_setopt_array($ch, [
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HEADER => true,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_COOKIEJAR => $this->jar,
-            CURLOPT_COOKIEFILE => $this->jar,
-        ]);
-        $raw = (string) curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        $hsize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        unset($ch);
-        $bodyText = substr($raw, $hsize);
-        return ['status' => $status, 'json' => json_decode($bodyText, true), 'body' => $bodyText, 'headers' => substr($raw, 0, $hsize)];
-    }
-
-    /** Charge une page HTML pour récupérer le jeton CSRF (balise <meta name="csrf-token">). */
-    public function token(string $page = '/'): void
-    {
-        $r = $this->req('GET', $page);
-        preg_match('/name="csrf-token" content="([a-f0-9]{64})"/', $r['body'], $m);
-        $this->csrf = $m[1] ?? null;
-    }
-
-    /** Connexion par le formulaire HTML (client ou admin). */
-    public function login(string $page, string $email, string $password): int
-    {
-        $this->token($page);
-        $ch = curl_init($this->base . $page);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => http_build_query(['_csrf' => $this->csrf, 'email' => $email, 'mot_de_passe' => $password]),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_COOKIEJAR => $this->jar,
-            CURLOPT_COOKIEFILE => $this->jar,
-        ]);
-        curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        unset($ch); // depuis PHP 8, le fichier de cookies n'est écrit qu'à la destruction du handle
-        $this->token('/'); // le jeton reste le même, mais on le relit après régénération de session
-        return $status;
-    }
-}
+require __DIR__ . '/api_test_client.php';
 
 function check(string $label, mixed $expected, mixed $actual): void
 {
@@ -175,6 +107,10 @@ $base_p = ['reference' => "TST-{$u}", 'designation' => 'Bracelet en argent', 'de
 $r = $admin->req('POST', '/api/produits', $base_p, true);
 check('prix promo ≥ prix → 422', 422, $r['status']);
 check('  … message sur prix_promo', true, isset($r['json']['details']['prix_promo']));
+$r = $admin->req('POST', '/api/produits', ['prix' => '10', 'prix_promo' => '9.9999'] + $base_p, true);
+check('prix promo 9,9999 pour un prix de 10 (arrondi = 10,000) → 422', 422, $r['status']);
+$r = $admin->req('POST', '/api/produits', ['prix' => '100000', 'en_promotion' => '0'] + $base_p, true);
+check('prix supérieur à 99 999 DT → 422', 422, $r['status']);
 $r = $admin->req('POST', '/api/produits', ['reference' => 'POT-001'] + $base_p, true);
 check('référence déjà utilisée → 409 (après validation)', 422, $r['status']); // prix_promo invalide d'abord
 $r = $admin->req('POST', '/api/produits', ['reference' => 'POT-001', 'prix_promo' => '70'] + $base_p, true);
@@ -211,6 +147,13 @@ check('  … il n\'existe plus', 404, $admin->req('GET', "/api/produits/{$pid}")
 check('supprimer la catégorie vide → 204', 204, $admin->req('DELETE', "/api/categories/{$catId}")['status']);
 
 echo "Divers\n";
+$page = $visiteur->req('GET', '/connexion?redirect=' . rawurlencode('/commande/confirmation'))['body'];
+check('lien « Créer un compte » garde la redirection', true, str_contains($page, 'inscription?redirect=%2Fcommande%2Fconfirmation'));
+$nouveau = new Client($base);
+$nouveau->token('/inscription');
+$entetes = $nouveau->form('/inscription', ['nom' => 'Test', 'prenom' => 'Redir', 'email' => 'redir.' . $u . '@example.tn', 'telephone' => '+216 50 123 456',
+    'adresse' => '1 rue X', 'ville' => 'Sfax', 'mot_de_passe' => 'Secret2026', 'confirmation' => 'Secret2026', 'redirect' => '/commande/confirmation']);
+check('après inscription : retour à la page demandée', 1, preg_match('#^Location: [^\r\n]*/commande/confirmation\r?$#mi', $entetes));
 check('route API inconnue → 404 JSON', 'Page introuvable.', $visiteur->req('GET', '/api/inconnue')['json']['error'] ?? null);
 check('méthode non autorisée → 405', 405, $visiteur->req('PATCH', '/api/categories')['status']);
 

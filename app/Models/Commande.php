@@ -20,6 +20,14 @@ final class Commande extends Model
         return (int) static::db()->lastInsertId();
     }
 
+    /** Lit la commande en la verrouillant jusqu'à la fin de la transaction (SELECT … FOR UPDATE). */
+    public static function lockForUpdate(int $id): ?array
+    {
+        $stmt = static::db()->prepare('SELECT * FROM commandes WHERE id = ? FOR UPDATE');
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
     public static function countByStatut(string $statut): int
     {
         $stmt = static::db()->prepare('SELECT COUNT(*) FROM commandes WHERE statut = ?');

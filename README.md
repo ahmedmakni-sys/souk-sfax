@@ -126,15 +126,16 @@ Chaque requête qui modifie des données doit envoyer l'en-tête `X-CSRF-Token`.
 | Accès | `requireAdmin()` / `requireClient()` ; un client ne voit que ses propres commandes (404 sinon) |
 | Upload | 2 Mo maximum, type vérifié sur le contenu (`finfo`), nom aléatoire, PHP interdit dans `uploads/` |
 | Prix | Jamais envoyés par le navigateur : totaux recalculés depuis la base ; prix figé dans la commande |
-| Concurrence | Commande dans une transaction avec `SELECT … FOR UPDATE` : deux clients ne peuvent pas acheter le dernier article |
+| Concurrence | Transactions avec `SELECT … FOR UPDATE` : deux clients ne peuvent pas acheter le dernier article, deux admins ne peuvent pas annuler deux fois la même commande |
 | Redirections | `?redirect=` limité aux chemins internes |
 
 ## Tests
 
 | Commande | Contenu |
 |---|---|
-| `vendor/bin/phpunit` | 71 tests unitaires (routeur, validation, CSRF, modèles, panier, commandes, transitions, upload) sur une base `souk_sfax_test` séparée |
-| `php tests/api_test.php http://localhost/souk-sfax` | 117 vérifications de l'API REST par de vrais appels HTTP |
+| `vendor/bin/phpunit` | 73 tests unitaires (routeur, validation, CSRF, modèles, panier, commandes, transitions, upload) sur une base `souk_sfax_test` séparée |
+| `php tests/api_test.php http://localhost/souk-sfax` | 125 vérifications de l'API REST par de vrais appels HTTP |
+| `php tests/concurrence_test.php http://localhost/souk-sfax` | 6 administrateurs annulent les mêmes commandes en même temps : le stock n'est restitué qu'une fois |
 | `bash tests/smoke_phase2.sh` | 36 vérifications des pages et de l'authentification (serveur PHP intégré) |
 | `cd tests/e2e && npm install && BASE_URL=http://localhost/souk-sfax node e2e.js` | 48 vérifications dans un vrai navigateur, sur ordinateur et mobile, avec captures d'écran dans `docs/screenshots/` |
 

@@ -28,6 +28,9 @@ final class CommandeService
         'annulee'    => [],
     ];
 
+    /** Plus grand montant que la colonne DECIMAL(10,3) peut contenir. */
+    private const TOTAL_MAX = 9999999.999;
+
     public function __construct(private MailerInterface $mailer)
     {
     }
@@ -80,6 +83,10 @@ final class CommandeService
                 $total += $montant;
             }
 
+            if ($total > self::TOTAL_MAX) {
+                throw new HttpException(422, 'Le montant de la commande dépasse la limite autorisée. Réduisez les quantités.');
+            }
+
             // 4. Enregistrer la commande, ses lignes, décrémenter le stock, historiser
             $commandeId = Commande::create(['client_id' => $clientId, 'montant_total' => round($total, 3)] + $livraison);
             foreach ($lignes as $ligne) {
@@ -104,21 +111,19 @@ final class CommandeService
      */
     public function changerStatut(int $id, string $statut, int $adminId, ?string $dateLivraison): array
     {
-        $commande = Commande::find($id) ?? throw new HttpException(404, 'Commande introuvable.');
-        $actuel = $commande['statut'];
-
-        if (!in_array($statut, self::TRANSITIONS[$actuel] ?? [], true)) {
-            throw new HttpException(422, sprintf('Impossible de passer de « %s » à « %s ».', Commande::libelle($actuel), Commande::libelle($statut)));
-        }
-
-        $date = null;
-        if ($statut === 'validee') {
-            $date = $this->dateLivraisonValide($dateLivraison);
-        }
+        $date = $statut === 'validee' ? $this->dateLivraisonValide($dateLivraison) : null;
 
         $db = Database::get();
         $db->beginTransaction();
         try {
+            // Verrou sur la commande : si deux administrateurs agissent en même temps,
+            // le second attend ici puis relit le statut déjà modifié par le premier.
+            $commande = Commande::lockForUpdate($id) ?? throw new HttpException(404, 'Commande introuvable.');
+            $actuel = $commande['statut'];
+            if (!in_array($statut, self::TRANSITIONS[$actuel] ?? [], true)) {
+                throw new HttpException(422, sprintf('Impossible de passer de « %s » à « %s ».', Commande::libelle($actuel), Commande::libelle($statut)));
+            }
+
             if ($statut === 'annulee') {
                 foreach (LigneCommande::forCommande($id) as $ligne) {
                     Produit::incrementStock((int) $ligne['produit_id'], (int) $ligne['quantite']);

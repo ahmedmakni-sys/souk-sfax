@@ -78,6 +78,19 @@ check('  … le panier est conservé', 3, $acheteur->req('GET', '/api/panier')['
 check('  … le panier signale la quantité trop élevée', true, $acheteur->req('GET', '/api/panier')['json']['data']['lignes'][0]['stock_insuffisant'] ?? null);
 $admin->req('PUT', '/api/produits/21', ['quantite_stock' => 3] + $maj);
 $acheteur->req('DELETE', '/api/panier');
+$acheteur->req('POST', '/api/panier/items', ['produit_id' => 21, 'quantite' => 2]);
+$acheteur->req('POST', '/api/panier/items', ['produit_id' => 1, 'quantite' => 1]);
+$admin->req('PUT', '/api/produits/21', ['quantite_stock' => 0] + $maj); // épuisé entre-temps
+$avant = count($acheteur->req('GET', '/api/commandes')['json']['data'] ?? []);
+$r = $acheteur->req('POST', '/api/commandes', ['adresse' => '12 rue Habib Maazoun', 'ville' => 'Sfax', 'telephone' => '+216 22 345 678']);
+check('produit épuisé (stock 0) entre panier et commande → 409', 409, $r['status']);
+check('  … le produit épuisé est listé', ['Miroir à cadre en zellige'], array_column($r['json']['details']['produits'] ?? [], 'designation'));
+check('  … aucune commande créée', $avant, count($acheteur->req('GET', '/api/commandes')['json']['data'] ?? []));
+$admin->req('PUT', '/api/produits/21', ['quantite_stock' => 3, 'disponible' => false] + $maj); // masqué
+$r = $acheteur->req('POST', '/api/commandes', ['adresse' => '12 rue Habib Maazoun', 'ville' => 'Sfax', 'telephone' => '+216 22 345 678']);
+check('produit masqué entre panier et commande → 409', 409, $r['status']);
+$admin->req('PUT', '/api/produits/21', ['quantite_stock' => 3] + $maj);
+$acheteur->req('DELETE', '/api/panier');
 
 echo "Suivi par l'administrateur\n";
 $r = $admin->req('GET', '/api/admin/commandes?statut=en_attente');

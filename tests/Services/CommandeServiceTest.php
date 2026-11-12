@@ -80,6 +80,26 @@ final class CommandeServiceTest extends TestCase
         $this->assertFalse(Database::get()->inTransaction());
     }
 
+    public function test_total_too_large_for_the_column_is_422_and_nothing_written(): void
+    {
+        $p = Fixtures::produit($this->cat, ['prix' => 99999, 'quantite_stock' => 500]);
+        $avant = Commande::count();
+        $this->assertSame(422, $this->statut(fn () => (new CommandeService(new FakeMailer()))->passer($this->client, [$p => 200], self::LIVRAISON)));
+        $this->assertSame($avant, Commande::count());
+        $this->assertSame(500, Fixtures::stock($p));
+    }
+
+    public function test_status_is_rechecked_under_lock(): void
+    {
+        // Simule un second admin plus rapide : la commande a déjà été annulée en base
+        // entre la lecture et l'écriture → la deuxième annulation doit être refusée.
+        [$id, $p] = $this->commande(5, 2);
+        $service = new CommandeService(new FakeMailer());
+        $service->changerStatut($id, 'annulee', 1, null);
+        $this->assertSame(422, $this->statut(fn () => $service->changerStatut($id, 'annulee', 1, null)));
+        $this->assertSame(5, Fixtures::stock($p));
+    }
+
     public function test_empty_cart_is_422(): void
     {
         $this->assertSame(422, $this->statut(fn () => (new CommandeService(new FakeMailer()))->passer($this->client, [], self::LIVRAISON)));

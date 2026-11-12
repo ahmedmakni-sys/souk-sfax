@@ -61,11 +61,15 @@ final class AuthController extends Controller
         if (Auth::client()) {
             $this->redirect('/');
         }
-        $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => [], 'erreurs' => []]);
+        $this->render('front/inscription', [
+            'titre' => 'Créer un compte', 'old' => [], 'erreurs' => [],
+            'redirect' => safe_redirect($this->request->queryString('redirect'), ''),
+        ]);
     }
 
     public function register(): void
     {
+        $redirect = safe_redirect($this->request->string('redirect'), '');
         $data = $this->request->all();
         $v = Validator::make($data, [
             'nom'          => 'required|max:100',
@@ -87,9 +91,9 @@ final class AuthController extends Controller
         }
 
         if ($erreurs !== []) {
-            unset($data['mot_de_passe'], $data['confirmation'], $data['_csrf']); // jamais renvoyés au navigateur
+            unset($data['mot_de_passe'], $data['confirmation'], $data['_csrf'], $data['redirect']); // jamais renvoyés au navigateur
             http_response_code(422);
-            $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => $data, 'erreurs' => $erreurs]);
+            $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => $data, 'erreurs' => $erreurs, 'redirect' => $redirect]);
             return;
         }
 
@@ -102,12 +106,12 @@ final class AuthController extends Controller
             // deux inscriptions simultanées avec le même e-mail : l'index UNIQUE a refusé la seconde
             unset($data['mot_de_passe'], $data['confirmation'], $data['_csrf']);
             http_response_code(422);
-            $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => $data, 'erreurs' => ['email' => 'Cet e-mail est déjà utilisé.']]);
+            $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => $data, 'erreurs' => ['email' => 'Cet e-mail est déjà utilisé.'], 'redirect' => $redirect]);
             return;
         }
         Auth::loginClient(Client::find($id));
         Session::flash('success', 'Votre compte a été créé. Bienvenue ' . trim((string) $data['prenom']) . ' !');
-        $this->redirect('/');
+        $this->redirect($redirect !== '' ? $redirect : '/');
     }
 
     public function logout(): void
