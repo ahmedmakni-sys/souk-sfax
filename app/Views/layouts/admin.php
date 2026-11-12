@@ -22,7 +22,7 @@ $actif = fn (string $p): string => str_ends_with(rtrim($path, '/'), $p) ? 'activ
             <span class="souk-brand__mark" aria-hidden="true"></span>
             <span>Souk <em>Sfax</em></span>
         </a>
-        <span class="admin-sidebar__label">Back Office</span>
+        <span class="admin-sidebar__label">Espace administrateur</span>
         <nav class="admin-nav">
             <a class="<?= $actif('/admin') ?>" href="<?= e(url('/admin')) ?>"><i class="bi bi-grid-1x2"></i> Tableau de bord</a>
             <a class="<?= $actif('/admin/categories') ?>" href="<?= e(url('/admin/categories')) ?>"><i class="bi bi-tags"></i> Catégories</a>

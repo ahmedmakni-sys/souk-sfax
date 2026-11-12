@@ -99,6 +99,10 @@
     function erreurApi(res, form = null) {
         if (form && (res.status === 422 || res.data?.details)) {
             erreursFormulaire(form, res.data?.details);
+            if (res.status === 422) {
+                toast('Merci de corriger les champs indiqués.', 'warning');
+                return;
+            }
         }
         if (res.status === 401) {
             toast('Votre session a expiré : reconnectez-vous.', 'warning');
@@ -162,6 +166,17 @@
         event.preventDefault();
         const qteInput = bouton.dataset.qtyInput ? document.querySelector(bouton.dataset.qtyInput) : null;
         ajouterAuPanier(bouton.dataset.addToCart, qteInput ? qteInput.value : 1, bouton);
+    });
+
+    // Sélecteur de quantité [data-qty] : boutons − / + bornés par min / max de l'input
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-qty] [data-step]');
+        if (!btn) return;
+        const input = btn.closest('[data-qty]').querySelector('input');
+        const min = Number(input.min || 1), max = Number(input.max || 99);
+        const v = Math.min(max, Math.max(min, (Number(input.value) || min) + Number(btn.dataset.step)));
+        input.value = v;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
     });
 
     window.Souk = {

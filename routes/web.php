@@ -5,6 +5,7 @@
  */
 
 use App\Controllers\AuthController;
+use App\Controllers\CatalogueController;
 use App\Controllers\CompteController;
 use App\Controllers\HomeController;
 use App\Controllers\Admin\AuthController as AdminAuthController;
@@ -14,6 +15,8 @@ use App\Controllers\Admin\ProduitController as AdminProduitController;
 
 // ---------- Front Office ----------
 $router->get('/', [HomeController::class, 'index']);
+$router->get('/produits', [CatalogueController::class, 'index']);
+$router->get('/produits/{id:\d+}', [CatalogueController::class, 'show']);
 
 $router->get('/connexion', [AuthController::class, 'showLogin']);
 $router->post('/connexion', [AuthController::class, 'login']);

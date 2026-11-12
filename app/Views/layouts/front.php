@@ -4,8 +4,12 @@
  * Variables : $content (HTML de la page), $titre.
  */
 use App\Core\Auth;
+use App\Core\Session;
 
 $client = Auth::client();
+$nbPanier = array_sum(Session::get('panier', []));
+$chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$promoActive = ($_GET['promo'] ?? '') === '1';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -26,9 +30,20 @@ $client = Auth::client();
             </button>
             <div class="collapse navbar-collapse" id="menu">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="<?= e(url('/')) ?>">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link<?= str_ends_with(rtrim($chemin, '/'), '/produits') && !$promoActive ? ' active' : '' ?>" href="<?= e(url('/produits')) ?>">Catalogue</a></li>
+                    <li class="nav-item"><a class="nav-link<?= $promoActive ? ' active' : '' ?>" href="<?= e(url('/produits?promo=1')) ?>">Promotions</a></li>
                 </ul>
+                <form class="nav-search" action="<?= e(url('/produits')) ?>" method="get" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+                </form>
                 <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <li class="nav-item">
+                        <a class="nav-link nav-cart" href="<?= e(url('/panier')) ?>" aria-label="Panier">
+                            <i class="bi bi-bag"></i><span class="d-lg-none ms-1">Panier</span>
+                            <span class="cart-count js-cart-count" <?= $nbPanier === 0 ? 'hidden' : '' ?>><?= (int) $nbPanier ?></span>
+                        </a>
+                    </li>
                     <?php if ($client): ?>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -64,8 +79,8 @@ $client = Auth::client();
 
 <footer class="souk-footer">
     <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-        <span><strong>Souk Sfax</strong> — artisanat tunisien, de l'atelier à votre porte.</span>
-        <span class="text-muted-souk">Projet TLI2 · ENIS GI2 · 2026/2027</span>
+        <span><strong>Souk Sfax</strong>, artisanat tunisien de l'atelier à votre porte.</span>
+        <span class="text-muted-souk">Projet TLI2, ENIS GI2, 2026/2027</span>
     </div>
 </footer>
 
