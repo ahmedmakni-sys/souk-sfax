@@ -1,7 +1,7 @@
 # Souk Sfax — Design spec
 
 *Projet TLI2 — ENIS GI2 — 2026/2027 — réalisation d'une boutique en ligne (binôme)*
-*Status: Phase 1 — awaiting approval*
+*Status: approved — implemented in Phases 2–6*
 
 ## 1. Goal and success criteria
 
@@ -145,9 +145,13 @@ All responses use the form `{"data": …}` or `{"error": "message", "details": {
 | PATCH | `/api/panier/items/{produit_id}` `{quantite}` | all | 200 cart | 404, 409, 422 |
 | DELETE | `/api/panier/items/{produit_id}` | all | 200 cart | 404 |
 | POST | `/api/commandes` `{adresse, ville, telephone}` | client | 201 order | 401, 422 empty cart/fields, **409 stock changed** (lists the products) |
-| GET | `/api/commandes?statut=` | client (own) / admin (all) | 200 | 401 |
-| GET | `/api/commandes/{id}` | owner / admin | 200 with lines + history | 403, 404 |
-| PATCH | `/api/commandes/{id}/statut` `{statut, date_livraison_prevue?}` | admin | 200 `{commande, email_envoye}` | 404, 422 invalid transition / date |
+| GET | `/api/commandes` | client (own orders only) | 200 | 401 |
+| GET | `/api/commandes/{id}` | owner | 200 with lines + history | 401, 404 (also for another client's order) |
+| GET | `/api/admin/commandes?statut=` | admin | 200 | 401 |
+| GET | `/api/admin/commandes/{id}` | admin | 200 with lines, history, client | 401, 404 |
+| PATCH | `/api/admin/commandes/{id}/statut` `{statut, date_livraison_prevue?}` | admin | 200 `{commande, email_envoye}` | 404, 422 invalid transition / date |
+
+*Ruling (Phase 3):* the admin order endpoints live under `/api/admin/…`, because the admin and a client can be logged in in the same browser and one endpoint would have to guess which role is asking.
 
 The admin sees unavailable products too: `GET /api/produits?tous=1` is honoured only for an admin session.
 
