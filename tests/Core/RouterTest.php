@@ -90,6 +90,18 @@ final class RouterTest extends TestCase
         $out = ob_get_clean();
         $this->assertSame(['error' => 'Une erreur interne est survenue.'], json_decode($out, true));
     }
+    public function test_empty_csrf_header_falls_back_to_form_field(): void
+    {
+        $_SESSION = [];
+        $token = \App\Core\Csrf::token();
+        $router = new Router();
+        $router->post('/ok', [OkController::class, 'ok']);
+        $request = new \App\Core\Request('POST', '/ok', [], ['_csrf' => $token], [], ['X-CSRF-Token' => ''], '', '');
+        ob_start();
+        $router->dispatch($request);
+        $this->assertSame('ok', ob_get_clean());
+    }
+
 }
 
 final class ExplodingController
@@ -100,4 +112,10 @@ final class ExplodingController
         echo 'partiel';
         throw new \RuntimeException('SQLSTATE secret details');
     }
+}
+
+final class OkController
+{
+    public function __construct(\App\Core\Request $r) {}
+    public function ok(): void { echo 'ok'; }
 }

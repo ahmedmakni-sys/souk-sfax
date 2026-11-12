@@ -76,6 +76,10 @@ abstract class Controller
             throw new HttpException(401);
         }
         Session::flash('warning', 'Veuillez vous connecter pour continuer.');
-        $this->redirect('/connexion?redirect=' . rawurlencode($this->request->path()));
+        $retour = $this->request->path();
+        if ($this->request->allQuery() !== []) {
+            $retour .= '?' . http_build_query($this->request->allQuery());
+        }
+        $this->redirect('/connexion?redirect=' . rawurlencode($retour));
     }
 }

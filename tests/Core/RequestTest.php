@@ -50,4 +50,11 @@ final class RequestTest extends TestCase
         $this->assertSame(' Sami ', $r->string('nom'));
         $this->assertSame('', $r->queryString('redirect'));
     }
+
+    public function test_double_slash_and_base_prefix_edge_cases(): void
+    {
+        $this->assertSame('/connexion', $this->make('//connexion')->path());
+        $this->assertSame('/souk-sfax-x/connexion', $this->make('/souk-sfax-x/connexion')->path());
+        $this->assertSame('/produits', $this->make('/souk-sfax//produits')->path());
+    }
 }

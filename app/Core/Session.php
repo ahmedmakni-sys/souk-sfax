@@ -15,6 +15,8 @@ final class Session
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
+        ini_set('session.use_strict_mode', '1'); // refuse un identifiant de session inventé par le navigateur
+        ini_set('session.use_only_cookies', '1');
         session_name('SOUKSESSID');
         session_set_cookie_params([
             'lifetime' => 0,                       // cookie supprimé à la fermeture du navigateur

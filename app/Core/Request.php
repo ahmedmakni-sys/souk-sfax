@@ -64,12 +64,13 @@ final class Request
      */
     private static function normalizePath(string $uri, string $baseUrl): string
     {
-        $path = rawurldecode(parse_url($uri, PHP_URL_PATH) ?: '/');
+        // on coupe la query string à la main : parse_url() échoue sur "//connexion"
+        $path = rawurldecode((string) strtok($uri, '?#'));
+        $path = '/' . trim((string) preg_replace('#/+#', '/', $path), '/'); // "//a///b/" → "/a/b"
         $baseUrl = rtrim($baseUrl, '/');
-        if ($baseUrl !== '' && str_starts_with($path, $baseUrl)) {
-            $path = substr($path, strlen($baseUrl));
+        if ($baseUrl !== '' && ($path === $baseUrl || str_starts_with($path, $baseUrl . '/'))) {
+            $path = '/' . trim(substr($path, strlen($baseUrl)), '/');
         }
-        $path = '/' . trim($path, '/');
         return $path;
     }
 

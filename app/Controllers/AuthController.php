@@ -79,6 +79,9 @@ final class AuthController extends Controller
         ]);
         $erreurs = $v->errors();
 
+        if (!isset($erreurs['mot_de_passe']) && strlen((string) $data['mot_de_passe']) > 72) {
+            $erreurs['mot_de_passe'] = '72 octets maximum.'; // limite de l'algorithme bcrypt
+        }
         if (!isset($erreurs['email']) && Client::findByEmail((string) $data['email']) !== null) {
             $erreurs['email'] = 'Cet e-mail est déjà utilisé.';
         }
@@ -90,7 +93,18 @@ final class AuthController extends Controller
             return;
         }
 
-        $id = Client::create($data);
+        try {
+            $id = Client::create($data);
+        } catch (\PDOException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+            // deux inscriptions simultanées avec le même e-mail : l'index UNIQUE a refusé la seconde
+            unset($data['mot_de_passe'], $data['confirmation'], $data['_csrf']);
+            http_response_code(422);
+            $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => $data, 'erreurs' => ['email' => 'Cet e-mail est déjà utilisé.']]);
+            return;
+        }
         Auth::loginClient(Client::find($id));
         Session::flash('success', 'Votre compte a été créé. Bienvenue ' . trim((string) $data['prenom']) . ' !');
         $this->redirect('/');

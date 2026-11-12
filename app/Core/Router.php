@@ -85,7 +85,7 @@ final class Router
             [$handler, $params] = $this->match($request->method(), $request->path());
 
             if (!in_array($request->method(), ['GET', 'HEAD'], true)) {
-                $token = $request->header('X-CSRF-Token') ?? $request->input('_csrf');
+                $token = $request->header('X-CSRF-Token') ?: $request->input('_csrf');
                 if (!Csrf::verify(is_string($token) ? $token : null)) {
                     throw new HttpException(419);
                 }

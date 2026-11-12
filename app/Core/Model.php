@@ -29,6 +29,9 @@ abstract class Model
     /** $orderBy vient toujours du code (jamais de l'utilisateur) : pas d'injection possible. */
     public static function all(string $orderBy = 'id'): array
     {
+        if (!preg_match('/^[a-z_]+( (ASC|DESC))?$/i', $orderBy)) {
+            throw new \InvalidArgumentException("Tri invalide : {$orderBy}");
+        }
         return static::db()->query('SELECT * FROM ' . static::$table . ' ORDER BY ' . $orderBy)->fetchAll();
     }
 

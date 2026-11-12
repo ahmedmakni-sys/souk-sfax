@@ -18,6 +18,9 @@ final class View
 {
     public static function render(string $template, array $data = [], ?string $layout = 'layouts/front'): string
     {
+        if ($layout !== null && array_key_exists('content', $data)) {
+            throw new InvalidArgumentException('"content" est réservé au layout (HTML de la page).');
+        }
         $content = self::capture($template, $data);
         if ($layout === null) {
             return $content;
@@ -35,9 +38,13 @@ final class View
             throw new InvalidArgumentException("Vue introuvable : {$template}");
         }
 
-        extract($data, EXTR_SKIP); // ['titre' => 'x'] devient la variable $titre dans le template
-        ob_start();
-        require $file;
-        return (string) ob_get_clean();
+        // Fonction isolée : le template ne voit QUE ses données (pas $file, $template…)
+        $rendu = static function (string $__fichier, array $__donnees): string {
+            extract($__donnees); // ['titre' => 'x'] devient la variable $titre dans le template
+            ob_start();
+            require $__fichier;
+            return (string) ob_get_clean();
+        };
+        return $rendu($file, $data);
     }
 }
