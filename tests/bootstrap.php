@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 use App\Core\Config;
 
+// Les erreurs volontaires des tests ne doivent pas polluer l'affichage
+ini_set('error_log', sys_get_temp_dir() . '/souk-sfax-tests.log');
+
 require __DIR__ . '/../app/autoload.php';
 require __DIR__ . '/../app/helpers.php';
 
