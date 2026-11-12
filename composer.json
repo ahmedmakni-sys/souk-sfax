@@ -1,0 +1,16 @@
+{
+    "name": "enis/souk-sfax",
+    "description": "Boutique en ligne d'artisanat tunisien — projet TLI2 ENIS GI2",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

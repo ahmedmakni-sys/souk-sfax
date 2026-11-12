@@ -1,0 +1,1 @@
+{"version":1,"defects":[],"times":{"Tests\\Core\\DatabaseTest::test_get_returns_same_pdo_instance":0.009,"Tests\\Core\\DatabaseTest::test_emulated_prepares_are_disabled":0,"Tests\\Core\\DatabaseTest::test_connected_to_test_database":0.001}}
