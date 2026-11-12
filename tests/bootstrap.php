@@ -16,6 +16,7 @@ ini_set('error_log', sys_get_temp_dir() . '/souk-sfax-tests.log');
 
 require __DIR__ . '/../app/autoload.php';
 require __DIR__ . '/../app/helpers.php';
+require __DIR__ . '/Fixtures.php';
 
 $local = is_file(__DIR__ . '/../config/config.php')
     ? require __DIR__ . '/../config/config.php'
