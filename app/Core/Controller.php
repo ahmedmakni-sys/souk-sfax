@@ -31,6 +31,24 @@ abstract class Controller
     }
 
     /**
+     * Valide les données ; en cas d'erreur, renvoie 422 avec un message par champ
+     * (utilisé par l'API : le JavaScript affiche les messages sous les champs).
+     */
+    protected function validate(array $data, array $rules): void
+    {
+        $v = Validator::make($data, $rules);
+        if ($v->fails()) {
+            throw new HttpException(422, 'Les données envoyées sont invalides.', $v->errors());
+        }
+    }
+
+    /** "1", "true", "on", true → true ; tout le reste → false (cases à cocher, JSON). */
+    protected static function bool(mixed $v): bool
+    {
+        return filter_var($v, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
      * Bloque l'accès si l'administrateur n'est pas connecté.
      * Page HTML → redirection vers la connexion admin ; API → erreur 401 en JSON.
      */

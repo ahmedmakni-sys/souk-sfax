@@ -165,3 +165,38 @@ body.admin { background: #F3EEE6; }
     .auth-card { padding: 1.5rem 1.25rem; }
     .admin-topbar { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- 11. Composants communs ajoutés en phase 3 ---------- */
+.text-terracotta { color: var(--terracotta); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.toolbar__filters { display: flex; flex-wrap: wrap; gap: .75rem; flex: 1; max-width: 640px; }
+.toolbar__filters > * { flex: 1 1 220px; }
+.input-group-text { background: var(--paper); border-color: var(--line); color: var(--ink-soft); }
+
+.btn-icon { width: 36px; height: 36px; display: inline-grid; place-items: center; padding: 0; border-radius: 10px; color: var(--ink-soft); background: transparent; border: 1px solid transparent; }
+.btn-icon:hover { background: var(--sand); color: var(--ink); border-color: var(--line); }
+.btn-icon--danger:hover { color: #A12A12; background: #FBE9E3; border-color: #F2C6BA; }
+
+.badge { font-weight: 600; border-radius: 999px; padding: .38em .7em; }
+.badge-count { background: var(--sand-deep); color: var(--ink); }
+.badge-on { background: #DDE8CF; color: #3A4A1C; }
+.badge-off { background: #E4E0DB; color: #5B524B; }
+
+.thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: inline-grid; place-items: center; }
+.thumb--vide { background: var(--zellige) 0 0 / 24px 24px, var(--sand); font-size: .65rem; font-weight: 700; color: var(--blue); }
+.photo-field { display: flex; align-items: center; gap: 1rem; }
+.photo-field img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+
+.modal-content { background: var(--paper); border: 0; border-radius: var(--radius); box-shadow: 0 24px 60px -20px rgba(42, 33, 27, .45); }
+.modal-header, .modal-footer { border-color: var(--line); }
+.modal-title { font-family: var(--font-display); }
+.form-check-input:checked { background-color: var(--terracotta); border-color: var(--terracotta); }
+.form-check-input:focus { box-shadow: 0 0 0 .2rem rgba(181, 83, 46, .18); border-color: var(--terracotta); }
+
+.souk-toasts { position: fixed; z-index: 2000; bottom: 1.25rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: .5rem; align-items: center; pointer-events: none; }
+.souk-toast { display: flex; align-items: center; gap: .6rem; background: var(--ink); color: #fff; padding: .7rem 1.1rem; border-radius: 999px; box-shadow: var(--shadow); font-weight: 500; animation: toast-in .25s ease-out; transition: opacity .4s, transform .4s; max-width: min(92vw, 520px); }
+.souk-toast--success i { color: #A9D18E; }
+.souk-toast--danger { background: #8E2A14; }
+.souk-toast--warning { background: #7A5300; }
+.souk-toast.is-leaving { opacity: 0; transform: translateY(8px); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

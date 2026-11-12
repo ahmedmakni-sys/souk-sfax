@@ -8,7 +8,9 @@ use App\Controllers\AuthController;
 use App\Controllers\CompteController;
 use App\Controllers\HomeController;
 use App\Controllers\Admin\AuthController as AdminAuthController;
+use App\Controllers\Admin\CategorieController as AdminCategorieController;
 use App\Controllers\Admin\DashboardController;
+use App\Controllers\Admin\ProduitController as AdminProduitController;
 
 // ---------- Front Office ----------
 $router->get('/', [HomeController::class, 'index']);
@@ -27,3 +29,5 @@ $router->post('/admin/connexion', [AdminAuthController::class, 'login']);
 $router->post('/admin/deconnexion', [AdminAuthController::class, 'logout']);
 
 $router->get('/admin', [DashboardController::class, 'index']);
+$router->get('/admin/categories', [AdminCategorieController::class, 'index']);
+$router->get('/admin/produits', [AdminProduitController::class, 'index']);

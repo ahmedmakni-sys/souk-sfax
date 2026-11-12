@@ -25,9 +25,9 @@ $actif = fn (string $p): string => str_ends_with(rtrim($path, '/'), $p) ? 'activ
         <span class="admin-sidebar__label">Back Office</span>
         <nav class="admin-nav">
             <a class="<?= $actif('/admin') ?>" href="<?= e(url('/admin')) ?>"><i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-            <a class="disabled" aria-disabled="true"><i class="bi bi-tags"></i> Catégories <small>phase 3</small></a>
-            <a class="disabled" aria-disabled="true"><i class="bi bi-box-seam"></i> Produits <small>phase 3</small></a>
-            <a class="disabled" aria-disabled="true"><i class="bi bi-receipt"></i> Commandes <small>phase 6</small></a>
+            <a class="<?= $actif('/admin/categories') ?>" href="<?= e(url('/admin/categories')) ?>"><i class="bi bi-tags"></i> Catégories</a>
+            <a class="<?= $actif('/admin/produits') ?>" href="<?= e(url('/admin/produits')) ?>"><i class="bi bi-box-seam"></i> Produits</a>
+            <a class="<?= str_contains($path, '/admin/commandes') ? 'active' : '' ?>" href="<?= e(url('/admin/commandes')) ?>"><i class="bi bi-receipt"></i> Commandes</a>
         </nav>
         <a class="admin-nav__site" href="<?= e(url('/')) ?>" target="_blank" rel="noopener"><i class="bi bi-shop"></i> Voir la boutique</a>
     </aside>
@@ -58,5 +58,8 @@ $actif = fn (string $p): string => str_ends_with(rtrim($path, '/'), $p) ? 'activ
 <?php endif; ?>
 <script src="<?= e(asset('vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
+<?php foreach ($scripts ?? [] as $script): ?>
+<script src="<?= e(asset('js/' . $script)) ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>
