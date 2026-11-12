@@ -430,3 +430,9 @@ body.admin { background: #F3EEE6; }
 .status-tab.is-active .status-tab__count { background: rgba(255, 255, 255, .2); }
 .row-link { cursor: pointer; }
 .row-link:hover td { background: color-mix(in srgb, var(--blue) 5%, transparent); }
+
+@media (max-width: 575.98px) {
+    .souk-table td, .souk-table th { font-size: .88rem; padding-inline: .45rem; }
+    .admin-sidebar { padding: 1rem; }
+    .admin-nav a { padding: .45rem .6rem; }
+}

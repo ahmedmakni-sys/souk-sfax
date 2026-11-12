@@ -13,6 +13,11 @@
     const modalEl = document.getElementById('modal-valider');
     const modal = new bootstrap.Modal(modalEl);
     const formValider = document.getElementById('form-valider');
+    // Bootstrap ignore hide() pendant l'animation d'ouverture : on mémorise si la fenêtre est entièrement ouverte
+    let modalOuverte = false;
+    modalEl.addEventListener('shown.bs.modal', () => { modalOuverte = true; });
+    modalEl.addEventListener('hidden.bs.modal', () => { modalOuverte = false; });
+    const fermerModal = () => (modalOuverte ? modal.hide() : modalEl.addEventListener('shown.bs.modal', () => modal.hide(), { once: true }));
 
     const ACTIONS = {
         validee:  { libelle: 'Valider', icone: 'check2-circle', classe: 'btn-souk' },
@@ -108,7 +113,7 @@
         bouton.disabled = true;
         const ok = await envoyer('validee', formValider.elements.date_livraison_prevue.value);
         bouton.disabled = false;
-        if (ok) modal.hide();
+        if (ok) fermerModal();
     });
 
     charger();

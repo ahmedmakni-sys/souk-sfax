@@ -28,13 +28,13 @@
         tbody.replaceChildren(...(data.length ? data.map((c) => {
             const lien = Souk.url(`/admin/commandes/${c.id}`);
             return h('tr', { class: 'row-link', onclick: (e) => { if (!e.target.closest('a')) location.href = lien; } },
-                h('td', {}, h('a', { href: lien, class: 'fw-semibold' }, c.numero)),
+                h('td', { class: 'text-nowrap' }, h('a', { href: lien, class: 'fw-semibold' }, c.numero), h('div', { class: 'd-sm-none mt-1' }, badge(c))),
                 h('td', {}, `${c.client.prenom} ${c.client.nom}`, h('div', { class: 'small text-muted-souk' }, c.ville_livraison)),
                 h('td', { class: 'd-none d-md-table-cell small' }, date(c.created_at)),
-                h('td', { class: 'text-center' }, c.nb_articles),
+                h('td', { class: 'text-center d-none d-sm-table-cell' }, c.nb_articles),
                 h('td', { class: 'text-end text-nowrap fw-semibold' }, prix(c.montant_total)),
-                h('td', { class: 'text-center' }, badge(c)),
-                h('td', { class: 'text-end' }, h('i', { class: 'bi bi-chevron-right text-muted-souk' })));
+                h('td', { class: 'text-center d-none d-sm-table-cell' }, badge(c)),
+                h('td', { class: 'text-end d-none d-sm-table-cell' }, h('i', { class: 'bi bi-chevron-right text-muted-souk' })));
         }) : [h('tr', {}, h('td', { colspan: 7, class: 'text-center text-muted-souk py-4' }, 'Aucune commande avec ce statut.'))]));
     }
     charger();

@@ -1,0 +1,7 @@
+{
+  "name": "souk-sfax-e2e",
+  "private": true,
+  "description": "Tests de bout en bout dans un vrai navigateur (Puppeteer)",
+  "scripts": { "test": "node e2e.js" },
+  "dependencies": { "puppeteer": "^23.0.0" }
+}
