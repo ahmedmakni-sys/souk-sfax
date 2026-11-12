@@ -18,8 +18,16 @@
     <?php endforeach; ?>
 </div>
 
+<div class="panel mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="panel__title mb-0"><i class="bi bi-hourglass-split"></i> Commandes à traiter</h2>
+        <a class="btn btn-souk btn-sm" href="<?= e(url('/admin/commandes?statut=en_attente')) ?>">Voir les commandes en attente</a>
+    </div>
+    <p class="text-muted-souk mb-0"><?= (int) $stats['en_attente'] ?> commande(s) attendent votre validation.</p>
+</div>
+
 <div class="panel">
-    <h2 class="panel__title"><i class="bi bi-exclamation-triangle"></i> Stock faible (≤ 5)</h2>
+    <h2 class="panel__title"><i class="bi bi-exclamation-triangle"></i> Stock faible (5 ou moins)</h2>
     <?php if (!$stockFaible): ?>
         <p class="text-muted-souk mb-0">Aucun produit en stock faible.</p>
     <?php else: ?>
