@@ -45,4 +45,10 @@ final class ValidatorTest extends TestCase
         $this->assertSame('3 caractères maximum.', $v->errors()['ville']);
         $this->assertSame('Doit être un nombre entier.', $v->errors()['qte']);
     }
+
+    public function test_array_value_is_rejected(): void
+    {
+        $v = Validator::make(['nom' => ['x']], ['nom' => 'required|max:100']);
+        $this->assertSame('Valeur invalide.', $v->errors()['nom'] ?? null);
+    }
 }

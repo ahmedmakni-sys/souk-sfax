@@ -18,6 +18,7 @@ final class RouterTest extends TestCase
         $this->router->get('/produits/{id}', ['CatalogueController', 'show']);
         $this->router->post('/connexion', ['AuthController', 'login']);
         $this->router->get('/connexion', ['AuthController', 'showLogin']);
+        $this->router->get('/api/categories/{id:\\d+}', ['CategorieApi', 'show']);
     }
 
     public function test_matches_static_route(): void
@@ -65,5 +66,38 @@ final class RouterTest extends TestCase
     {
         $this->expectException(HttpException::class);
         $this->router->match('GET', '/produits/12/extra');
+    }
+
+    public function test_constrained_param_only_matches_digits(): void
+    {
+        [, $params] = $this->router->match('GET', '/api/categories/7');
+        $this->assertSame(['id' => '7'], $params);
+        try {
+            $this->router->match('GET', '/api/categories/abc');
+            $this->fail('HttpException attendue');
+        } catch (HttpException $e) {
+            $this->assertSame(404, $e->getStatus());
+        }
+    }
+
+    public function test_unexpected_error_on_api_becomes_json_500(): void
+    {
+        $router = new Router();
+        $router->get('/api/boom', [ExplodingController::class, 'boom']);
+        $request = new \App\Core\Request('GET', '/api/boom', [], [], [], [], '', '');
+        ob_start();
+        @$router->dispatch($request);
+        $out = ob_get_clean();
+        $this->assertSame(['error' => 'Une erreur interne est survenue.'], json_decode($out, true));
+    }
+}
+
+final class ExplodingController
+{
+    public function __construct(\App\Core\Request $r) {}
+    public function boom(): void
+    {
+        echo 'partiel';
+        throw new \RuntimeException('SQLSTATE secret details');
     }
 }

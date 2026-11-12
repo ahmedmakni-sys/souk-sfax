@@ -42,4 +42,12 @@ final class RequestTest extends TestCase
         $this->assertTrue($r->isApi());
         $this->assertFalse($this->make('/souk-sfax/apiculture')->isApi());
     }
+
+    public function test_string_returns_empty_for_arrays(): void
+    {
+        $r = new Request('POST', '/connexion', ['redirect' => ['x']], ['email' => ['a'], 'nom' => ' Sami '], [], [], '', '');
+        $this->assertSame('', $r->string('email'));
+        $this->assertSame(' Sami ', $r->string('nom'));
+        $this->assertSame('', $r->queryString('redirect'));
+    }
 }

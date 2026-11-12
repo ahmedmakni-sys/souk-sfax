@@ -10,6 +10,16 @@ namespace App\Core;
  */
 final class Auth
 {
+    /** Hash factice : utilisé quand l'e-mail est inconnu, pour que la vérification
+     *  prenne le même temps (sinon la durée révèle si un compte existe). */
+    private const DUMMY_HASH = '$2y$10$zynoyX68l8kmbioN7x1mAOBRDzIHeCf/iYDu8oAWnGnWaMp7fBpaC';
+
+    public static function checkPassword(?array $user, string $password): bool
+    {
+        $ok = password_verify($password, $user['mot_de_passe'] ?? self::DUMMY_HASH);
+        return $user !== null && $ok;
+    }
+
     public static function loginAdmin(array $admin): void
     {
         Session::regenerate();

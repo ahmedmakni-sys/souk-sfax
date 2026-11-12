@@ -5,3 +5,4 @@ public/uploads/produits/*
 *.log
 .DS_Store
 .superpowers/
+.phpunit.result.cache

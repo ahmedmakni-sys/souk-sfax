@@ -102,6 +102,20 @@ final class Request
         return $this->json()[$key] ?? $default;
     }
 
+    /** Comme input(), mais garantit une chaîne ('' si absent ou si c'est un tableau). */
+    public function string(string $key): string
+    {
+        $value = $this->input($key);
+        return is_string($value) ? $value : (is_int($value) || is_float($value) ? (string) $value : '');
+    }
+
+    /** Paramètre d'URL garanti en chaîne. */
+    public function queryString(string $key): string
+    {
+        $value = $this->query[$key] ?? '';
+        return is_string($value) ? $value : '';
+    }
+
     /** Toutes les données envoyées (formulaire + JSON). */
     public function all(): array
     {

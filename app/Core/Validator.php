@@ -46,6 +46,11 @@ final class Validator
             $isEmpty = $value === null || (is_string($value) && trim($value) === '');
             $isNumeric = in_array('numeric', $rules, true) || in_array('integer', $rules, true);
 
+            if ($value !== null && !is_scalar($value)) {
+                $this->errors[$field] = 'Valeur invalide.'; // ex. un tableau envoyé avec nom[]=...
+                continue;
+            }
+
             if ($isEmpty) {
                 if (in_array('required', $rules, true)) {
                     $this->errors[$field] = 'Ce champ est obligatoire.';

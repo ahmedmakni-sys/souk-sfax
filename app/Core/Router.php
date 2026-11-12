@@ -25,8 +25,13 @@ final class Router
 
     private function add(string $method, string $pattern, array $handler): void
     {
-        // "/produits/{id}" devient l'expression régulière "#^/produits/(?P<id>[^/]+)$#"
-        $regex = preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern);
+        // "/produits/{id}"      → "#^/produits/(?P<id>[^/]+)$#"
+        // "/produits/{id:\d+}" → "#^/produits/(?P<id>\d+)$#"   (uniquement des chiffres)
+        $regex = preg_replace_callback(
+            '#\{(\w+)(?::([^}]+))?\}#',
+            fn (array $m): string => '(?P<' . $m[1] . '>' . (($m[2] ?? '') !== '' ? $m[2] : '[^/]+') . ')',
+            $pattern
+        );
         $this->routes[] = [
             'method'  => $method,
             'pattern' => $pattern,
@@ -72,6 +77,10 @@ final class Router
      */
     public function dispatch(Request $request): void
     {
+        // Le HTML produit par l'action est mis en tampon : en cas d'erreur
+        // on peut l'effacer et renvoyer une réponse d'erreur propre.
+        $level = ob_get_level();
+        ob_start();
         try {
             [$handler, $params] = $this->match($request->method(), $request->path());
 
@@ -85,8 +94,23 @@ final class Router
             [$class, $action] = $handler;
             $controller = new $class($request);
             $controller->$action(...array_values($params));
+            ob_end_flush();
         } catch (HttpException $e) {
+            $this->discardOutput($level);
             $this->renderError($request, $e);
+        } catch (Throwable $e) {
+            // Erreur inattendue (SQL, bug…) : détails dans le journal, jamais au visiteur
+            error_log((string) $e);
+            $this->discardOutput($level);
+            $details = Config::get('app.debug') && !$request->isApi() ? ['debug' => (string) $e] : [];
+            $this->renderError($request, new HttpException(500, 'Une erreur interne est survenue.', $details));
+        }
+    }
+
+    private function discardOutput(int $level): void
+    {
+        while (ob_get_level() > $level) {
+            ob_end_clean();
         }
     }
 
@@ -107,7 +131,11 @@ final class Router
 
         http_response_code($e->getStatus());
         try {
-            echo View::render('errors/error', ['status' => $e->getStatus(), 'message' => $e->getMessage()]);
+            echo View::render('errors/error', [
+                'status'  => $e->getStatus(),
+                'message' => $e->getMessage(),
+                'debug'   => $e->getDetails()['debug'] ?? null,
+            ]);
         } catch (Throwable) {
             echo e($e->getMessage());
         }

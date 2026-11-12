@@ -26,7 +26,7 @@ final class AuthController extends Controller
         }
         $this->render('front/connexion', [
             'titre'    => 'Connexion',
-            'redirect' => safe_redirect($this->request->query('redirect'), ''),
+            'redirect' => safe_redirect($this->request->queryString('redirect'), ''),
             'old'      => [],
             'erreur'   => null,
         ]);
@@ -34,13 +34,13 @@ final class AuthController extends Controller
 
     public function login(): void
     {
-        $email = trim((string) $this->request->input('email', ''));
-        $motDePasse = (string) $this->request->input('mot_de_passe', '');
-        $redirect = safe_redirect($this->request->input('redirect'), '/');
+        $email = trim($this->request->string('email'));
+        $motDePasse = $this->request->string('mot_de_passe');
+        $redirect = safe_redirect($this->request->string('redirect'), '/');
 
         $client = $email !== '' ? Client::findByEmail($email) : null;
 
-        if ($client === null || !password_verify($motDePasse, $client['mot_de_passe'])) {
+        if (!Auth::checkPassword($client, $motDePasse)) {
             http_response_code(422);
             $this->render('front/connexion', [
                 'titre'    => 'Connexion',

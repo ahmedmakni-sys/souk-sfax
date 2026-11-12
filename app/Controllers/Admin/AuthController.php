@@ -21,11 +21,11 @@ final class AuthController extends Controller
 
     public function login(): void
     {
-        $email = trim((string) $this->request->input('email', ''));
-        $motDePasse = (string) $this->request->input('mot_de_passe', '');
+        $email = trim($this->request->string('email'));
+        $motDePasse = $this->request->string('mot_de_passe');
         $admin = $email !== '' ? Admin::findByEmail($email) : null;
 
-        if ($admin === null || !password_verify($motDePasse, $admin['mot_de_passe'])) {
+        if (!Auth::checkPassword($admin, $motDePasse)) {
             http_response_code(422);
             $this->render('admin/connexion', [
                 'titre'  => 'Connexion administrateur',

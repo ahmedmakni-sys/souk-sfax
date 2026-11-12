@@ -21,6 +21,13 @@ final class HelpersTest extends TestCase
         $this->assertSame('/admin', safe_redirect('http://x', '/admin'));
     }
 
+    public function test_safe_redirect_rejects_control_chars_and_arrays(): void
+    {
+        $this->assertSame('/', safe_redirect("/\t/evil.com"));
+        $this->assertSame('/', safe_redirect("/a\r\nX-Injected: 1"));
+        $this->assertSame('/', safe_redirect(['/panier']));
+    }
+
     public function test_e_escapes_quotes_and_tags(): void
     {
         $this->assertSame('&lt;script&gt;&quot;x&quot; &#039;y&#039;', e('<script>"x" \'y\''));

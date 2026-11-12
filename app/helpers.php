@@ -31,12 +31,14 @@ function asset(string $path): string
  * On n'accepte qu'un chemin interne ("/panier"), jamais une autre site
  * ("//evil.com", "https://evil.com", "javascript:..."), sinon $fallback.
  */
-function safe_redirect(?string $target, string $fallback = '/'): string
+function safe_redirect(mixed $target, string $fallback = '/'): string
 {
-    if ($target === null || $target === '' || $target[0] !== '/') {
+    if (!is_string($target) || $target === '' || $target[0] !== '/') {
         return $fallback;
     }
-    if (str_starts_with($target, '//') || str_contains($target, '\\')) {
+    // "//site", "/\site" ou un caractère de contrôle (tabulation, retour ligne…) :
+    // les navigateurs suppriment les tabulations, "/\t/evil.com" deviendrait "//evil.com".
+    if (str_starts_with($target, '//') || str_contains($target, '\\') || preg_match('/[\x00-\x1F\x7F]/', $target)) {
         return $fallback;
     }
     return $target;
