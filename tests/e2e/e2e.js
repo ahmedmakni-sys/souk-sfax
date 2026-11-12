@@ -215,7 +215,9 @@ async function connexion(page, url, email, mdp) {
     await a.type('#p-prix', '120');
     await a.$eval('#p-stock', (e) => { e.value = '6'; });
     await a.click('#p-promo');
+    await a.waitForSelector('#p-prix-promo', { visible: true });
     await a.type('#p-prix-promo', '95');
+    check('formulaire produit : prix promo saisi', (await a.$eval('#p-prix-promo', (e) => e.value)) === '95');
     const image = path.join(__dirname, 'bracelet.png');
     if (!fs.existsSync(image)) fs.writeFileSync(image, Buffer.from(
         'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNgYGD4z8DAwMDAwMDAAAAIgAEB6rCG4QAAAABJRU5ErkJggg==', 'base64'));

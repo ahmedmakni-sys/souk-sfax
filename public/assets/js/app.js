@@ -108,7 +108,7 @@
             toast('Votre session a expiré : reconnectez-vous.', 'warning');
             return;
         }
-        if (res.status === 419) {
+        if (res.status === 403 && res.data?.details?.csrf) {
             toast('Session expirée : la page va être rechargée.', 'warning');
             setTimeout(() => location.reload(), 1500);
             return;

@@ -41,8 +41,8 @@ check "  … vers /admin/connexion"            1 "$(header "$BASE/admin" | grep 
 check "/mes-commandes sans connexion → 302"  1 "$(header "$BASE/mes-commandes" | grep -ci '^location: /connexion?redirect=%2Fmes-commandes')"
 
 echo "CSRF"
-check "POST /connexion sans jeton → 419"     419 "$(code -X POST -d 'email=client@souksfax.tn&mot_de_passe=Client@2026' "$BASE/connexion")"
-check "POST avec mauvais jeton → 419"        419 "$(code -X POST -d '_csrf=bad&email=x' "$BASE/connexion")"
+check "POST /connexion sans jeton → 403"     403 "$(code -X POST -d 'email=client@souksfax.tn&mot_de_passe=Client@2026' "$BASE/connexion")"
+check "POST avec mauvais jeton → 403"        403 "$(code -X POST -d '_csrf=bad&email=x' "$BASE/connexion")"
 
 echo "Connexion client"
 T=$(token /connexion)

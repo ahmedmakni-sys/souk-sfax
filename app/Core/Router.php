@@ -87,7 +87,8 @@ final class Router
             if (!in_array($request->method(), ['GET', 'HEAD'], true)) {
                 $token = $request->header('X-CSRF-Token') ?: $request->input('_csrf');
                 if (!Csrf::verify(is_string($token) ? $token : null)) {
-                    throw new HttpException(419);
+                    // 403 et non 419 : Apache transforme les codes non standard en erreur 500
+                    throw new HttpException(403, 'Votre session a expiré, veuillez réessayer.', ['csrf' => true]);
                 }
             }
 

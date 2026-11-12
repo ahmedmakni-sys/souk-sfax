@@ -48,6 +48,8 @@ Les e-mails envoyés à la validation d'une commande apparaissent alors dans la 
 Sans configuration SMTP, la validation fonctionne quand même : l'administrateur est averti que l'e-mail n'a pas pu partir.
 
 > Avant la démo, réimportez `schema.sql` puis `seed.sql` pour repartir de données propres.
+>
+> Sous Linux ou macOS, Apache doit pouvoir écrire les photos : `chmod -R 777 public/uploads` (ou `chown` vers l'utilisateur d'Apache).
 
 **Sans XAMPP** (serveur intégré de PHP) : `php -S localhost:8000 -t public public/index.php` avec `'base_url' => ''`.
 
@@ -134,7 +136,7 @@ Chaque requête qui modifie des données doit envoyer l'en-tête `X-CSRF-Token`.
 | `vendor/bin/phpunit` | 71 tests unitaires (routeur, validation, CSRF, modèles, panier, commandes, transitions, upload) sur une base `souk_sfax_test` séparée |
 | `php tests/api_test.php http://localhost/souk-sfax` | 117 vérifications de l'API REST par de vrais appels HTTP |
 | `bash tests/smoke_phase2.sh` | 36 vérifications des pages et de l'authentification (serveur PHP intégré) |
-| `cd tests/e2e && npm install && BASE_URL=http://localhost/souk-sfax node e2e.js` | 47 vérifications dans un vrai navigateur, sur ordinateur et mobile, avec captures d'écran dans `docs/screenshots/` |
+| `cd tests/e2e && npm install && BASE_URL=http://localhost/souk-sfax node e2e.js` | 48 vérifications dans un vrai navigateur, sur ordinateur et mobile, avec captures d'écran dans `docs/screenshots/` |
 
 Les tests d'API et de navigateur modifient la base : réimportez `schema.sql` puis `seed.sql` ensuite.
 

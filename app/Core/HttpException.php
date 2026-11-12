@@ -39,7 +39,6 @@ final class HttpException extends RuntimeException
             404 => 'Page introuvable.',
             405 => 'Méthode non autorisée.',
             409 => 'Conflit avec l\'état actuel des données.',
-            419 => 'Votre session a expiré, veuillez réessayer.',
             422 => 'Les données envoyées sont invalides.',
             default => 'Une erreur est survenue.',
         };

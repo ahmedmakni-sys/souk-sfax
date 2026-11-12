@@ -122,7 +122,7 @@ check('nb_produits est un entier', true, is_int($r['json']['data'][0]['nb_produi
 echo "Accès admin refusé aux visiteurs\n";
 check('POST /api/categories sans admin → 401', 401, $visiteur->req('POST', '/api/categories', ['code' => 'X', 'nom' => 'X'])['status']);
 check('DELETE /api/produits/1 sans admin → 401', 401, $visiteur->req('DELETE', '/api/produits/1')['status']);
-check('POST sans jeton CSRF → 419', 419, $visiteur->req('POST', '/api/categories', ['code' => 'X'], false, false)['status']);
+check('POST sans jeton CSRF → 403', 403, $visiteur->req('POST', '/api/categories', ['code' => 'X'], false, false)['status']);
 $client = new Client($base);
 check('connexion client → 302', 302, $client->login('/connexion', 'client@souksfax.tn', 'Client@2026'));
 check('un client n\'est pas admin → 401', 401, $client->req('POST', '/api/categories', ['code' => 'X', 'nom' => 'X'])['status']);
@@ -192,7 +192,9 @@ $pid = $p['id'] ?? 0;
 check('  … prix effectif = prix promo', 70.0, $p['prix_effectif'] ?? null);
 check('  … remise calculée', 18, $p['remise'] ?? null);
 check('  … photo enregistrée sous un nom aléatoire', 1, preg_match('/^[a-f0-9]{32}\.png$/', (string) ($p['photo'] ?? '')));
-$photo = $visiteur->req('GET', parse_url((string) ($p['photo_url'] ?? ''), PHP_URL_PATH) ?: '/x');
+// photo_url contient déjà le sous-dossier (/souk-sfax/uploads/…) : on le retire pour req()
+$cheminPhoto = fn (string $url): string => substr((string) parse_url($url, PHP_URL_PATH), strlen((string) parse_url($base, PHP_URL_PATH)));
+$photo = $visiteur->req('GET', $cheminPhoto((string) ($p['photo_url'] ?? '/x')));
 check('  … photo accessible', 200, $photo['status']);
 $maj = ['reference' => "TST-{$u}", 'designation' => 'Bracelet berbère', 'description' => '', 'categorie_id' => $catId,
     'prix' => 85.5, 'quantite_stock' => 0, 'disponible' => true, 'en_promotion' => false, 'prix_promo' => null];
@@ -201,7 +203,7 @@ check('modification JSON → 200', 200, $r['status']);
 check('  … plus en promotion', [false, true], [$r['json']['data']['en_promotion'] ?? null, array_key_exists('prix_promo', $r['json']['data'] ?? []) && $r['json']['data']['prix_promo'] === null]);
 $r = $admin->req('POST', "/api/produits/{$pid}/photo", ['photo' => png()], true);
 check('nouvelle photo → 200', 200, $r['status']);
-check('  … l\'ancienne photo est supprimée', 404, $visiteur->req('GET', parse_url((string) $p['photo_url'], PHP_URL_PATH))['status']);
+check('  … l\'ancienne photo est supprimée', 404, $visiteur->req('GET', $cheminPhoto((string) $p['photo_url']))['status']);
 check('photo manquante → 422', 422, $admin->req('POST', "/api/produits/{$pid}/photo", ['x' => '1'], true)['status']);
 check('supprimer un produit commandé → 409', 409, $admin->req('DELETE', '/api/produits/1')['status']);
 check('supprimer le produit de test → 204', 204, $admin->req('DELETE', "/api/produits/{$pid}")['status']);

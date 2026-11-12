@@ -16,7 +16,7 @@ Les images citées sont dans `docs/uml/` et `docs/screenshots/`.
 | 9 | Panier « à la Jumia » | Session : seulement les id et les quantités ; prix recalculés par le serveur. Le visiteur se connecte pour commander, son panier est conservé | `04-panier.png` | B |
 | 10 | Passer une commande | Transaction + `SELECT … FOR UPDATE` : tout ou rien, pas de survente du dernier article | `seq-passer-commande.png` | B |
 | 11 | Suivi et e-mail | Machine à états des statuts ; validation avec date de livraison → e-mail PHPMailer (Mailtrap) ; annulation → stock restitué | `seq-valider-commande.png` + `10-admin-commande-validee.png` | A |
-| 12 | Sécurité et tests | SQLi, XSS, CSRF, sessions, upload. 71 tests unitaires, 117 tests d'API, 47 tests navigateur | Tableau sécurité (README) | B |
+| 12 | Sécurité et tests | SQLi, XSS, CSRF, sessions, upload. 71 tests unitaires, 117 tests d'API, 48 tests navigateur | Tableau sécurité (README) | B |
 | 13 | Bilan | Ce que nous avons appris ; pistes : paiement en ligne, avis clients, plusieurs administrateurs | — | A + B |
 
 ## Conseils
