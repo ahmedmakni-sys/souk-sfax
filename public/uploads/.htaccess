@@ -1,0 +1,6 @@
+# Dossier des images envoyées : interdiction d'exécuter du PHP ici
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+    Require all denied
+</FilesMatch>
+php_flag engine off
+Options -Indexes

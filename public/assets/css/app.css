@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Souk Sfax — feuille de style principale
+   Bootstrap 5 fournit la grille et les composants ; ce fichier leur donne
+   l'identité de la boutique (couleurs, typographie, motifs de zellige).
+   ========================================================================== */
+
+/* ---------- 1. Polices (hébergées localement : la démo marche hors ligne) ---------- */
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/manrope-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/manrope-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/manrope-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/manrope-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+/* ---------- 2. Variables de design (palette, rayons, ombres) ---------- */
+:root {
+    --sand:        #F6EFE4;  /* fond : sable */
+    --sand-deep:   #EADFCC;
+    --paper:       #FFFCF7;  /* cartes */
+    --terracotta:  #B5532E;  /* couleur d'action */
+    --terracotta-dark: #8F3F21;
+    --blue:        #1E5AA8;  /* bleu de Sidi Bou Saïd */
+    --olive:       #5E6B3A;
+    --ink:         #2A211B;  /* texte */
+    --ink-soft:    #6B5D52;
+    --line:        #E2D5C1;
+
+    --radius:      14px;
+    --radius-sm:   8px;
+    --shadow:      0 1px 2px rgba(42, 33, 27, .06), 0 8px 24px -12px rgba(42, 33, 27, .25);
+
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body:    "Manrope", system-ui, sans-serif;
+
+    /* Bootstrap lit ces variables : on remplace ses couleurs par les nôtres */
+    --bs-body-font-family: var(--font-body);
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--sand);
+    --bs-link-color-rgb: 30, 90, 168;
+    --bs-link-hover-color-rgb: 20, 64, 122;
+    --bs-border-color: var(--line);
+    --bs-border-radius: var(--radius-sm);
+    --bs-focus-ring-color: rgba(181, 83, 46, .25);
+
+    /* Motif de zellige (étoile à 8 branches) en SVG, réutilisé en bandeau */
+    --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23B5532E' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M20 4l4.7 11.3L36 20l-11.3 4.7L20 36l-4.7-11.3L4 20l11.3-4.7z'/%3E%3Crect x='11' y='11' width='18' height='18' transform='rotate(45 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.2' fill='%231E5AA8'/%3E%3C/svg%3E");
+}
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+h1, h2, h3, .souk-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; }
+.text-muted-souk { color: var(--ink-soft); }
+::selection { background: var(--terracotta); color: #fff; }
+
+/* ---------- 3. Marque ---------- */
+.souk-brand { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.souk-brand em { font-style: italic; font-weight: 400; color: var(--terracotta); }
+.souk-brand__mark { width: 26px; height: 26px; background: var(--terracotta); clip-path: polygon(50% 0, 62% 26%, 92% 15%, 80% 42%, 100% 50%, 80% 58%, 92% 85%, 62% 74%, 50% 100%, 38% 74%, 8% 85%, 20% 58%, 0 50%, 20% 42%, 8% 15%, 38% 26%); }
+.souk-brand--light { color: #fff; }
+.souk-brand--light em { color: #F2B79A; }
+
+/* ---------- 4. Boutons ---------- */
+.btn-souk { --bs-btn-bg: var(--terracotta); --bs-btn-border-color: var(--terracotta); --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--terracotta-dark); --bs-btn-hover-border-color: var(--terracotta-dark); --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--terracotta-dark); --bs-btn-active-border-color: var(--terracotta-dark);
+    font-weight: 600; border-radius: 999px; padding-inline: 1.25rem; }
+.btn-outline-souk { --bs-btn-color: var(--terracotta); --bs-btn-border-color: var(--terracotta);
+    --bs-btn-hover-bg: var(--terracotta); --bs-btn-hover-border-color: var(--terracotta); --bs-btn-hover-color: #fff;
+    border-radius: 999px; font-weight: 600; }
+
+/* ---------- 5. Formulaires et alertes ---------- */
+.form-label { font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+.form-control, .form-select { background-color: var(--paper); border-color: var(--line); padding: .65rem .85rem; }
+.form-control:focus, .form-select:focus { border-color: var(--terracotta); box-shadow: 0 0 0 .2rem rgba(181, 83, 46, .18); }
+.souk-alert { display: flex; align-items: center; gap: .6rem; border-radius: var(--radius-sm); border-width: 0 0 0 4px; }
+.souk-alert .btn-close { margin-left: auto; position: static; padding: .5rem; }
+.souk-alert.alert-dismissible { padding-right: 1rem; }
+
+/* ---------- 6. En-tête et pied de page (Front Office) ---------- */
+.souk-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1030; }
+.souk-header::after { content: ""; display: block; height: 6px; background: var(--zellige) center / 20px 20px repeat-x; opacity: .9; }
+.souk-header .nav-link { font-weight: 500; color: var(--ink); }
+.souk-header .nav-link:hover { color: var(--terracotta); }
+.navbar-toggler { border: 0; font-size: 1.6rem; color: var(--ink); }
+.souk-main { flex: 1; padding-block: 1.5rem 3rem; }
+.souk-footer { background: var(--ink); color: #EFE6DA; padding: 1.5rem 0; font-size: .9rem; }
+.souk-footer .text-muted-souk { color: #B9AA9B; }
+
+/* ---------- 7. Accueil ---------- */
+.hero { position: relative; margin-top: -1.5rem; padding: 4.5rem 0 4rem; background: linear-gradient(120deg, var(--sand) 55%, var(--sand-deep)); overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 0 0 0 58%; background: var(--zellige) 0 0 / 56px 56px; opacity: .55; mask-image: linear-gradient(90deg, transparent, #000 40%); }
+.hero__inner { position: relative; max-width: 720px; margin-left: max(0px, calc((100% - 1296px) / 2)); }
+.hero__kicker { text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 700; color: var(--olive); }
+.hero__title { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.02; margin-bottom: 1rem; }
+.hero__title em { color: var(--terracotta); font-weight: 400; }
+.hero__lead { font-size: 1.1rem; color: var(--ink-soft); max-width: 56ch; }
+
+.section { padding-top: 2.5rem; }
+.section__title { font-size: 1.9rem; margin-bottom: 1.25rem; }
+.cat-tile { height: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.25rem 1rem; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.cat-tile::after { content: ""; position: absolute; right: -18px; top: -18px; width: 80px; height: 80px; background: var(--zellige) 0 0 / 40px 40px; opacity: .6; }
+.cat-tile__code { font-size: .72rem; font-weight: 700; letter-spacing: .12em; color: var(--blue); }
+.cat-tile__name { font-size: 1.3rem; margin: .25rem 0 .4rem; }
+.cat-tile__desc { color: var(--ink-soft); font-size: .93rem; margin: 0; }
+
+/* ---------- 8. Cartes d'authentification ---------- */
+.auth-wrap { display: flex; justify-content: center; padding-top: 1.5rem; }
+.auth-card { width: 100%; max-width: 440px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.auth-card--wide { max-width: 720px; }
+.auth-card__band { position: absolute; inset: 0 0 auto 0; height: 8px; background: var(--zellige) center / 16px 16px repeat-x, var(--sand-deep); }
+.auth-card__title { font-size: 1.8rem; margin: .5rem 0 .3rem; }
+.auth-card__alt { margin: 1.25rem 0 0; text-align: center; color: var(--ink-soft); }
+
+.empty-state { background: var(--paper); border: 1px dashed var(--line); border-radius: var(--radius); padding: 3rem 1.5rem; text-align: center; color: var(--ink-soft); }
+.empty-state i { font-size: 2.5rem; color: var(--terracotta); }
+.error-page__code { font-family: var(--font-display); font-size: 6rem; line-height: 1; color: var(--terracotta); margin: 0; }
+
+/* ---------- 9. Back Office ---------- */
+body.admin { background: #F3EEE6; }
+.admin-shell { display: flex; min-height: 100vh; }
+.admin-sidebar { width: 250px; flex-shrink: 0; background: var(--ink); color: #EFE6DA; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: .5rem; position: sticky; top: 0; height: 100vh; }
+.admin-sidebar__label { font-size: .7rem; text-transform: uppercase; letter-spacing: .16em; color: #9C8C7D; margin: .25rem .5rem 1rem; }
+.admin-nav { display: flex; flex-direction: column; gap: .2rem; }
+.admin-nav a, .admin-nav__site { display: flex; align-items: center; gap: .65rem; padding: .6rem .75rem; border-radius: var(--radius-sm); color: #EFE6DA; text-decoration: none; font-weight: 500; }
+.admin-nav a:hover { background: rgba(255, 255, 255, .07); }
+.admin-nav a.active { background: var(--terracotta); color: #fff; }
+.admin-nav a.disabled { opacity: .45; pointer-events: none; }
+.admin-nav small { margin-left: auto; font-size: .68rem; opacity: .8; }
+.admin-nav__site { margin-top: auto; color: #B9AA9B; }
+.admin-content { flex: 1; min-width: 0; }
+.admin-topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 2rem; background: var(--paper); border-bottom: 1px solid var(--line); }
+.admin-topbar__title { font-size: 1.5rem; margin: 0; }
+.admin-page { padding: 1.75rem 2rem; }
+.admin-login { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--zellige) 0 0 / 64px 64px, var(--sand); }
+
+.stat-card { display: flex; align-items: center; gap: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; box-shadow: var(--shadow); }
+.stat-card > i { font-size: 1.5rem; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; color: #fff; }
+.stat-card--terracotta > i { background: var(--terracotta); }
+.stat-card--olive > i { background: var(--olive); }
+.stat-card--blue > i { background: var(--blue); }
+.stat-card--ink > i { background: var(--ink); }
+.stat-card__value { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.stat-card__label { color: var(--ink-soft); font-size: .88rem; }
+
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow); }
+.panel__title { font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+.souk-table { --bs-table-bg: transparent; }
+.souk-table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); border-bottom-color: var(--line); }
+.badge-faible { background: #F3D9A4; color: #6B4A00; }
+.badge-rupture { background: #F2C6BA; color: #7E2410; }
+
+/* ---------- 10. Responsive ---------- */
+@media (max-width: 991.98px) {
+    .admin-shell { flex-direction: column; }
+    .admin-sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .admin-sidebar__label { display: none; }
+    .admin-nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
+    .admin-nav__site { margin-top: 0; }
+    .admin-topbar, .admin-page { padding-inline: 1rem; }
+    .hero::before { inset: 0; opacity: .18; }
+}
+@media (max-width: 575.98px) {
+    .auth-card { padding: 1.5rem 1.25rem; }
+    .admin-topbar { flex-direction: column; align-items: flex-start; }
+}

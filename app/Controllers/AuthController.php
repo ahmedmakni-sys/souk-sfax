@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\Session;
+use App\Core\Validator;
+use App\Models\Client;
+
+/**
+ * Inscription, connexion et déconnexion des CLIENTS (Front Office).
+ * Formulaires HTML classiques : POST → traitement → redirection.
+ */
+final class AuthController extends Controller
+{
+    /** Message identique pour un e-mail inconnu ou un mauvais mot de passe :
+     *  un pirate ne peut pas savoir si un compte existe. */
+    private const ERREUR_CONNEXION = 'E-mail ou mot de passe incorrect.';
+
+    public function showLogin(): void
+    {
+        if (Auth::client()) {
+            $this->redirect('/');
+        }
+        $this->render('front/connexion', [
+            'titre'    => 'Connexion',
+            'redirect' => safe_redirect($this->request->query('redirect'), ''),
+            'old'      => [],
+            'erreur'   => null,
+        ]);
+    }
+
+    public function login(): void
+    {
+        $email = trim((string) $this->request->input('email', ''));
+        $motDePasse = (string) $this->request->input('mot_de_passe', '');
+        $redirect = safe_redirect($this->request->input('redirect'), '/');
+
+        $client = $email !== '' ? Client::findByEmail($email) : null;
+
+        if ($client === null || !password_verify($motDePasse, $client['mot_de_passe'])) {
+            http_response_code(422);
+            $this->render('front/connexion', [
+                'titre'    => 'Connexion',
+                'redirect' => $redirect,
+                'old'      => ['email' => $email],
+                'erreur'   => self::ERREUR_CONNEXION,
+            ]);
+            return;
+        }
+
+        Auth::loginClient($client);
+        Session::flash('success', 'Bienvenue ' . $client['prenom'] . ' !');
+        $this->redirect($redirect);
+    }
+
+    public function showRegister(): void
+    {
+        if (Auth::client()) {
+            $this->redirect('/');
+        }
+        $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => [], 'erreurs' => []]);
+    }
+
+    public function register(): void
+    {
+        $data = $this->request->all();
+        $v = Validator::make($data, [
+            'nom'          => 'required|max:100',
+            'prenom'       => 'required|max:100',
+            'email'        => 'required|email|max:190',
+            'telephone'    => ['required', 'regex:/^\+?[0-9 ]{8,20}$/'],
+            'adresse'      => 'required|max:255',
+            'ville'        => 'required|max:100',
+            'mot_de_passe' => 'required|min:8|max:72',
+            'confirmation' => 'required|same:mot_de_passe',
+        ]);
+        $erreurs = $v->errors();
+
+        if (!isset($erreurs['email']) && Client::findByEmail((string) $data['email']) !== null) {
+            $erreurs['email'] = 'Cet e-mail est déjà utilisé.';
+        }
+
+        if ($erreurs !== []) {
+            unset($data['mot_de_passe'], $data['confirmation'], $data['_csrf']); // jamais renvoyés au navigateur
+            http_response_code(422);
+            $this->render('front/inscription', ['titre' => 'Créer un compte', 'old' => $data, 'erreurs' => $erreurs]);
+            return;
+        }
+
+        $id = Client::create($data);
+        Auth::loginClient(Client::find($id));
+        Session::flash('success', 'Votre compte a été créé. Bienvenue ' . trim((string) $data['prenom']) . ' !');
+        $this->redirect('/');
+    }
+
+    public function logout(): void
+    {
+        Auth::logoutClient();
+        Session::flash('info', 'Vous êtes déconnecté. À bientôt !');
+        $this->redirect('/');
+    }
+}

@@ -1,0 +1,29 @@
+<?php
+/*
+ * Routes des PAGES (réponses HTML).
+ * $router est créé dans public/index.php.
+ */
+
+use App\Controllers\AuthController;
+use App\Controllers\CompteController;
+use App\Controllers\HomeController;
+use App\Controllers\Admin\AuthController as AdminAuthController;
+use App\Controllers\Admin\DashboardController;
+
+// ---------- Front Office ----------
+$router->get('/', [HomeController::class, 'index']);
+
+$router->get('/connexion', [AuthController::class, 'showLogin']);
+$router->post('/connexion', [AuthController::class, 'login']);
+$router->get('/inscription', [AuthController::class, 'showRegister']);
+$router->post('/inscription', [AuthController::class, 'register']);
+$router->post('/deconnexion', [AuthController::class, 'logout']);
+
+$router->get('/mes-commandes', [CompteController::class, 'commandes']);
+
+// ---------- Back Office ----------
+$router->get('/admin/connexion', [AdminAuthController::class, 'showLogin']);
+$router->post('/admin/connexion', [AdminAuthController::class, 'login']);
+$router->post('/admin/deconnexion', [AdminAuthController::class, 'logout']);
+
+$router->get('/admin', [DashboardController::class, 'index']);
