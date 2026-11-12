@@ -4,3 +4,4 @@ public/uploads/produits/*
 !public/uploads/produits/.gitkeep
 *.log
 .DS_Store
+.superpowers/
