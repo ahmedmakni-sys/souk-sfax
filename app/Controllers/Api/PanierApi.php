@@ -33,7 +33,7 @@ final class PanierApi extends Controller
 
     public function add(): void
     {
-        $data = ['quantite' => 1] + $this->request->all();
+        $data = $this->request->all() + ['quantite' => 1]; // + garde les clés de GAUCHE : la valeur envoyée gagne
         $this->validate($data, ['produit_id' => 'required|integer|min:1', 'quantite' => 'required|integer|min:1|max:999']);
         $this->panier->ajouter((int) $data['produit_id'], (int) $data['quantite']);
         $this->repondre();
