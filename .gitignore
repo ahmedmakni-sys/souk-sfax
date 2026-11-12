@@ -1,0 +1,6 @@
+config/config.php
+vendor/
+public/uploads/produits/*
+!public/uploads/produits/.gitkeep
+*.log
+.DS_Store

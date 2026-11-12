@@ -1,0 +1,91 @@
+@startuml class-mvc
+title Souk Sfax — Diagramme de classes (1/2) : noyau MVC
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FBF6EE
+  BorderColor #B5532E
+}
+hide empty members
+top to bottom direction
+
+class Router {
+  - routes : array
+  + get / post / put / patch / delete(path, handler)
+  + dispatch(Request) : void
+}
+class Request {
+  + method() : string
+  + path() : string
+  + query(key) : mixed
+  + input(key) : mixed
+  + json() : array
+  + file(key) : ?array
+}
+abstract class Controller {
+  # render(view, data, layout)
+  # redirect(url)
+  # json(data, status)
+  # requireAdmin()
+  # requireClient()
+}
+class View {
+  + {static} render(template, data, layout) : string
+}
+class Response {
+  + {static} json(data, status = 200) : void
+}
+abstract class Model {
+  # {static} table : string
+  # db() : PDO
+  + {static} find(id) : ?array
+  + {static} all() : array
+  + {static} delete(id) : bool
+}
+class Database <<singleton>> {
+  - {static} pdo : PDO
+  + {static} get() : PDO
+}
+class Session {
+  + {static} start() / regenerate()
+  + {static} get(key) / set(key, v)
+  + {static} flash(type, msg)
+}
+class Csrf {
+  + {static} token() : string
+  + {static} verify(token) : bool
+}
+class Validator {
+  + validate(data, rules) : bool
+  + errors() : array
+}
+
+package "Contrôleurs de pages (HTML)" as PAGES #F5ECEC {
+  class HomeController
+  class CatalogueController
+  class PanierController
+  class AuthController
+  class CompteController
+  class "Admin\\DashboardController" as AD
+  class "Admin\\ProduitController" as AP
+  class "Admin\\CommandeController" as AC
+}
+package "Contrôleurs API (JSON)" as API #E6ECF5 {
+  class CategorieApi
+  class ProduitApi
+  class PanierApi
+  class CommandeApi
+}
+
+Router ..> Request : lit
+Router ..> Controller : dispatch()
+Controller <|-- PAGES
+Controller <|-- API
+Controller ..> View : render()
+Controller ..> Response : json()
+Controller ..> Csrf
+Controller ..> Session
+Controller ..> Validator
+Model ..> Database : get()
+PAGES ..> Model : utilise
+API ..> Model : utilise
+@enduml

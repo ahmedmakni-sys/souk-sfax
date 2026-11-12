@@ -1,0 +1,57 @@
+@startuml seq-valider-commande
+title Séquence — L'administrateur valide une commande
+skinparam sequence {
+  ParticipantBackgroundColor #FBF6EE
+  ParticipantBorderColor #B5532E
+  LifeLineBorderColor #B5532E
+}
+autonumber
+
+actor Administrateur as A
+participant "Navigateur\n(admin-commandes.js)" as JS
+participant "Router" as R
+participant "CommandeApi" as API
+participant "CommandeService" as S
+participant "Commande\n(Model)" as M
+database "MySQL" as DB
+participant "Mailer\n(PHPMailer)" as MAIL
+participant "Serveur SMTP" as SMTP
+
+A -> JS : clique « Valider »
+JS --> A : modale : date de livraison\n(pré-remplie : aujourd'hui + 3 j)
+A -> JS : confirme la date
+JS -> R : PATCH /api/commandes/{id}/statut\n{statut: "validee", date_livraison_prevue}\nX-CSRF-Token
+R -> API : changerStatut(id)
+API -> API : vérifie CSRF + session admin
+alt pas admin
+  API --> JS : 403 Forbidden
+end
+API -> S : changerStatut(id, "validee", adminId, date)
+S -> M : find(id)
+M -> DB : SELECT … FROM commandes WHERE id = ?
+DB --> M : commande (statut = en_attente)
+alt commande introuvable
+  S --> API : NotFound
+  API --> JS : 404
+end
+S -> S : transition en_attente → validee autorisée ?\ndate ≥ aujourd'hui ?
+alt transition ou date invalide
+  API --> JS : 422 {error}
+end
+S -> DB : BEGIN
+S -> M : updateStatut(id, "validee", date)
+M -> DB : UPDATE commandes SET statut = ?, date_livraison_prevue = ?
+S -> DB : INSERT INTO historique_statuts (en_attente → validee, adminId)
+S -> DB : COMMIT
+S -> MAIL : envoyerConfirmation(commande, client)
+MAIL -> SMTP : e-mail « Votre commande n° … est validée,\nlivraison prévue le … »
+alt envoi réussi
+  SMTP --> MAIL : 250 OK
+  MAIL --> S : true
+else échec SMTP
+  MAIL --> S : false (erreur journalisée)
+end
+S --> API : email_envoye
+API --> JS : 200 {commande, email_envoye}
+JS --> A : badge « Validée » + toast\n(avertissement si e-mail non envoyé)
+@enduml

@@ -1,0 +1,88 @@
+@startuml class-domaine
+title Souk Sfax — Diagramme de classes (2/2) : modèles et services
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FBF6EE
+  BorderColor #B5532E
+}
+hide empty members
+
+abstract class Model
+
+package "Models" #EEF2E6 {
+  class Admin {
+    id, nom, email, mot_de_passe
+    + {static} findByEmail(email)
+  }
+  class Client {
+    id, nom, prenom, email, mot_de_passe,
+    telephone, adresse, ville
+    + {static} findByEmail(email)
+    + {static} create(data) : int
+  }
+  class Categorie {
+    id, code, nom, description
+    + {static} create(data) / update(id, data)
+    + {static} countProduits(id) : int
+  }
+  class Produit {
+    id, reference, designation, description,
+    prix, prix_promo, en_promotion,
+    quantite_stock, disponible, photo
+    + {static} search(filtres, page) : array
+    + {static} create(data) / update(id, data)
+    + {static} prixEffectif(produit) : float
+    + {static} lockForUpdate(ids) : array
+    + {static} decrementStock(id, qte)
+    + {static} incrementStock(id, qte)
+  }
+  class Commande {
+    id, statut, montant_total, adresse_livraison,
+    ville_livraison, telephone, date_livraison_prevue
+    + {static} create(data) : int
+    + {static} forClient(clientId) : array
+    + {static} withLignes(id) : array
+    + {static} updateStatut(id, statut, date)
+  }
+  class LigneCommande {
+    designation, prix_unitaire, quantite, montant
+    + {static} create(data)
+  }
+}
+
+package "Services" #E6ECF5 {
+  class Panier <<session>> {
+    + ajouter(produitId, qte)
+    + modifier(produitId, qte)
+    + retirer(produitId)
+    + vider()
+    + contenu() : array
+    + total() : float
+  }
+  class CommandeService {
+    + TRANSITIONS : array
+    + passer(clientId, panier, adresse) : int
+    + changerStatut(id, statut, adminId, date) : bool
+  }
+  class Mailer {
+    + envoyerConfirmation(commande, client) : bool
+  }
+  class UploadService {
+    + enregistrerImage(file) : string
+  }
+}
+
+Model <|-- Models
+
+Categorie "1" -- "0..*" Produit : contient >
+Client "1" -- "0..*" Commande : passe >
+Commande "1" *-- "1..*" LigneCommande : compose >
+LigneCommande "0..*" -- "1" Produit : concerne >
+Admin "0..1" -- "0..*" Commande : change le statut >
+
+Panier ..> Produit : vérifie stock / prix
+CommandeService ..> Commande
+CommandeService ..> LigneCommande
+CommandeService ..> Produit : verrouille / décrémente
+CommandeService ..> Mailer : après COMMIT
+@enduml

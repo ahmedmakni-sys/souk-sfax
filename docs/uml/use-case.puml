@@ -1,0 +1,61 @@
+@startuml use-case
+title Souk Sfax — Diagramme de cas d'utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FBF6EE
+  BorderColor #B5532E
+}
+
+actor "Visiteur" as V
+actor "Client" as C
+actor "Administrateur" as A
+actor "Serveur SMTP" as MAIL <<système>>
+
+C -|> V
+
+rectangle "Front Office" {
+  usecase "Consulter le catalogue" as UC1
+  usecase "Voir le détail d'un produit" as UC2
+  usecase "Rechercher / filtrer\n(catégorie, mot-clé, prix, promotions)" as UC3
+  usecase "Gérer le panier\n(ajouter, modifier quantité, supprimer)" as UC4
+  usecase "S'inscrire" as UC5
+  usecase "Se connecter" as UC6
+  usecase "Passer une commande" as UC7
+  usecase "Consulter mes commandes" as UC8
+}
+
+rectangle "Back Office" {
+  usecase "S'authentifier" as UA0
+  usecase "Gérer les catégories" as UA1
+  usecase "Gérer les produits" as UA2
+  usecase "Téléverser la photo d'un produit" as UA2b
+  usecase "Suivre les commandes" as UA3
+  usecase "Valider une commande" as UA4
+  usecase "Envoyer l'e-mail de confirmation\n(date de livraison)" as UA5
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC5
+C --> UC6
+C --> UC7
+C --> UC8
+
+UC7 ..> UC6 : <<include>>
+UC7 ..> UC4 : <<include>>
+
+A --> UA1
+A --> UA2
+A --> UA3
+UA1 ..> UA0 : <<include>>
+UA2 ..> UA0 : <<include>>
+UA3 ..> UA0 : <<include>>
+UA2b ..> UA2 : <<extend>>
+UA4 ..> UA3 : <<extend>>
+UA4 ..> UA5 : <<include>>
+UA5 --> MAIL
+@enduml

@@ -1,0 +1,62 @@
+@startuml seq-passer-commande
+title Séquence — Passer une commande (client connecté)
+skinparam sequence {
+  ParticipantBackgroundColor #FBF6EE
+  ParticipantBorderColor #B5532E
+  LifeLineBorderColor #B5532E
+}
+autonumber
+
+actor Client
+participant "Navigateur\n(checkout.js)" as JS
+participant "Router" as R
+participant "CommandeApi" as API
+participant "Panier\n(session)" as P
+participant "CommandeService" as S
+participant "Produit / Commande\n(Models)" as M
+database "MySQL" as DB
+
+Client -> JS : clique « Confirmer la commande »
+JS -> R : POST /api/commandes\n{adresse, ville, telephone}\nX-CSRF-Token
+R -> API : store()
+API -> API : vérifie CSRF + session client
+alt non connecté
+  API --> JS : 401 Unauthorized
+  JS --> Client : redirection vers /connexion
+end
+API -> API : valide les champs
+API -> P : contenu()
+P --> API : [produit_id => quantité]
+alt panier vide / champs invalides
+  API --> JS : 422 {error, details}
+end
+API -> S : passer(clientId, panier, adresse)
+S -> DB : BEGIN TRANSACTION
+S -> M : lockForUpdate(ids)
+M -> DB : SELECT … FROM produits WHERE id IN (…) FOR UPDATE
+DB --> M : lignes verrouillées
+loop chaque produit du panier
+  S -> S : disponible ? stock ≥ quantité ?
+end
+alt stock insuffisant ou produit indisponible
+  S -> DB : ROLLBACK
+  S --> API : exception StockException(produits)
+  API --> JS : 409 Conflict {produits en cause}
+  JS --> Client : message + mise à jour du panier
+else tout est disponible
+  S -> M : Commande::create(…)
+  M -> DB : INSERT INTO commandes
+  loop chaque produit
+    S -> M : LigneCommande::create(prix effectif, quantité)
+    M -> DB : INSERT INTO lignes_commande
+    S -> M : Produit::decrementStock(id, qté)
+    M -> DB : UPDATE produits SET quantite_stock = quantite_stock - ?
+  end
+  S -> DB : INSERT INTO historique_statuts (NULL → en_attente)
+  S -> DB : COMMIT
+  S --> API : commandeId
+  API -> P : vider()
+  API --> JS : 201 Created {commande}
+  JS --> Client : page « Commande enregistrée » (n°, total, statut)
+end
+@enduml

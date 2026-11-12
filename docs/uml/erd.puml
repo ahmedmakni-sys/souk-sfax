@@ -1,0 +1,94 @@
+@startuml erd
+title Souk Sfax — Modèle de la base de données (ERD)
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FBF6EE
+  BorderColor #B5532E
+}
+
+entity "admins" as admins {
+  * id : INT <<PK>>
+  --
+  * nom : VARCHAR(100)
+  * email : VARCHAR(190) <<UNIQUE>>
+  * mot_de_passe : VARCHAR(255)
+  created_at : DATETIME
+}
+
+entity "clients" as clients {
+  * id : INT <<PK>>
+  --
+  * nom, prenom : VARCHAR(100)
+  * email : VARCHAR(190) <<UNIQUE>>
+  * mot_de_passe : VARCHAR(255)
+  * telephone : VARCHAR(20)
+  * adresse : VARCHAR(255)
+  * ville : VARCHAR(100)
+  created_at : DATETIME
+}
+
+entity "categories" as categories {
+  * id : INT <<PK>>
+  --
+  * code : VARCHAR(20) <<UNIQUE>>
+  * nom : VARCHAR(100)
+  description : TEXT
+}
+
+entity "produits" as produits {
+  * id : INT <<PK>>
+  --
+  * reference : VARCHAR(30) <<UNIQUE>>
+  * designation : VARCHAR(150)
+  description : TEXT
+  * prix : DECIMAL(10,3)
+  prix_promo : DECIMAL(10,3)
+  * en_promotion : BOOL
+  * quantite_stock : INT
+  * disponible : BOOL
+  photo : VARCHAR(255)
+  * categorie_id : INT <<FK>>
+  created_at, updated_at : DATETIME
+}
+
+entity "commandes" as commandes {
+  * id : INT <<PK>>
+  --
+  * client_id : INT <<FK>>
+  * statut : ENUM(en_attente, validee,\n  expediee, livree, annulee)
+  * montant_total : DECIMAL(10,3)
+  * adresse_livraison, ville_livraison
+  * telephone : VARCHAR(20)
+  date_livraison_prevue : DATE
+  created_at, updated_at : DATETIME
+}
+
+entity "lignes_commande" as lignes {
+  * id : INT <<PK>>
+  --
+  * commande_id : INT <<FK>>
+  * produit_id : INT <<FK>>
+  * designation : VARCHAR(150)
+  * prix_unitaire : DECIMAL(10,3)
+  * quantite : INT
+  * montant : DECIMAL(10,3)
+}
+
+entity "historique_statuts" as histo {
+  * id : INT <<PK>>
+  --
+  * commande_id : INT <<FK>>
+  ancien_statut : VARCHAR(20)
+  * nouveau_statut : VARCHAR(20)
+  admin_id : INT <<FK>>
+  * created_at : DATETIME
+}
+
+categories ||--o{ produits
+clients ||--o{ commandes
+commandes ||--|{ lignes
+produits ||--o{ lignes
+commandes ||--o{ histo
+admins |o--o{ histo
+@enduml
