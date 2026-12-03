@@ -9,7 +9,7 @@ réalisée en HTML5, CSS3, JavaScript (Fetch API), Bootstrap 5, PHP 8 orienté o
 ## Sommaire
 
 1. [Fonctionnalités](#fonctionnalités)
-2. [Installation avec XAMPP](#installation-avec-xampp)
+2. [Installation (XAMPP ou Docker)](#installation-avec-xampp)
 3. [Comptes de démonstration](#comptes-de-démonstration)
 4. [Architecture MVC](#architecture-mvc)
 5. [API REST](#api-rest)
@@ -50,6 +50,11 @@ Sans configuration SMTP, la validation fonctionne quand même : l'administrateur
 > Avant la démo, réimportez `schema.sql` puis `seed.sql` pour repartir de données propres.
 >
 > Sous Linux ou macOS, Apache doit pouvoir écrire les photos : `chmod -R 777 public/uploads` (ou `chown` vers l'utilisateur d'Apache).
+
+**Avec Docker Desktop** (sans XAMPP) : démarrer Docker Desktop puis double-cliquer sur `lancer.bat`
+(ou `docker compose up -d --build`). La boutique est sur <http://localhost:8088/souk-sfax/>, MariaDB sur le port 3307.
+Arrêter : `docker compose down` ; repartir de données propres : `docker compose down -v` puis relancer.
+Après une modification du code, relancer `lancer.bat` (l'image est reconstruite).
 
 **Sans XAMPP** (serveur intégré de PHP) : `php -S localhost:8000 -t public public/index.php` avec `'base_url' => ''`.
 
@@ -151,3 +156,5 @@ Les tests d'API et de navigateur modifient la base : réimportez `schema.sql` pu
 | Panier | Suivi d'une commande | Back Office |
 |---|---|---|
 | ![Panier](docs/screenshots/04-panier.png) | ![Suivi](docs/screenshots/11-suivi-client.png) | ![Commande validée](docs/screenshots/10-admin-commande-validee.png) |
+#   s o u k - s f a x  
+ 
