@@ -4,6 +4,7 @@
 --  Comptes : admin@souksfax.tn / Admin@2026   —   client@souksfax.tn / Client@2026
 -- =====================================================================
 SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
 USE souk_sfax;
 
 INSERT INTO admins (id, nom, email, mot_de_passe) VALUES

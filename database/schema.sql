@@ -4,6 +4,7 @@
 -- =====================================================================
 
 SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
 
 DROP DATABASE IF EXISTS souk_sfax;
 CREATE DATABASE souk_sfax CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -18,7 +19,7 @@ CREATE TABLE admins (
     email         VARCHAR(190) NOT NULL UNIQUE,
     mot_de_passe  VARCHAR(255) NOT NULL,              -- hash password_hash()
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Client (Front Office)
@@ -33,7 +34,7 @@ CREATE TABLE clients (
     adresse       VARCHAR(255) NOT NULL,
     ville         VARCHAR(100) NOT NULL,
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Catégorie : code, nom, description
@@ -43,8 +44,8 @@ CREATE TABLE categories (
     code         VARCHAR(20)  NOT NULL UNIQUE,
     nom          VARCHAR(100) NOT NULL,
     description  TEXT NULL,
-    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Produit : chaque produit appartient à UNE catégorie
@@ -72,7 +73,7 @@ CREATE TABLE produits (
     INDEX idx_produit_categorie (categorie_id),
     INDEX idx_produit_promo (en_promotion),
     INDEX idx_produit_prix (prix)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Commande
@@ -95,7 +96,7 @@ CREATE TABLE commandes (
 
     INDEX idx_commande_client (client_id),
     INDEX idx_commande_statut (statut)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Ligne de commande (copie du nom et du prix au moment de l'achat)
@@ -116,7 +117,7 @@ CREATE TABLE lignes_commande (
     CONSTRAINT chk_quantite CHECK (quantite > 0),
 
     INDEX idx_ligne_commande (commande_id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Historique des statuts (chaque changement est horodaté)
@@ -135,4 +136,4 @@ CREATE TABLE historique_statuts (
         REFERENCES admins(id) ON DELETE SET NULL,
 
     INDEX idx_histo_commande (commande_id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

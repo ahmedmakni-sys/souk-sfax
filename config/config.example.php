@@ -19,6 +19,7 @@ return [
         'name' => 'souk_sfax',
         'user' => 'root',
         'pass' => '',        // XAMPP : root sans mot de passe par défaut
+        'charset' => 'utf8mb4',
     ],
 
     // Phase 6 : envoi des e-mails (Mailtrap en développement)

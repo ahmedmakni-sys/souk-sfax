@@ -3,6 +3,7 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteBase /souk-sfax/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 # Sans mod_rewrite, on refuse tout plutôt que d'exposer config/ ou database/
